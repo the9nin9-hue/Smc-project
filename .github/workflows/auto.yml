@@ -29,10 +29,13 @@ jobs:
           python build_part1.py
           python build_part2.py
           python build_part3.py
+          echo "=== Generated Files ==="
+          find . -maxdepth 4 -not -path '*/.*'
 
       - name: Build Frontend for Web
         run: |
-          FRONTEND_DIR=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \; | head -n 1)
+          mkdir -p /tmp/_site
+          FRONTEND_DIR=$(find . -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \; | head -n 1)
           if [ -n "$FRONTEND_DIR" ]; then
             echo "Found frontend in $FRONTEND_DIR"
             cd "$FRONTEND_DIR"
@@ -43,22 +46,18 @@ jobs:
             npm run build
             cd -
             if [ -d "$FRONTEND_DIR/out" ]; then
-              mkdir -p _site
-              cp -r "$FRONTEND_DIR/out/"* _site/
+              cp -r "$FRONTEND_DIR/out/"* /tmp/_site/
             elif [ -d "$FRONTEND_DIR/dist" ]; then
-              mkdir -p _site
-              cp -r "$FRONTEND_DIR/dist/"* _site/
+              cp -r "$FRONTEND_DIR/dist/"* /tmp/_site/
             elif [ -d "$FRONTEND_DIR/build" ]; then
-              mkdir -p _site
-              cp -r "$FRONTEND_DIR/build/"* _site/
+              cp -r "$FRONTEND_DIR/build/"* /tmp/_site/
             else
-              mkdir -p _site
-              cp -r ./* _site/
+              cp -r ./* /tmp/_site/
             fi
           else
-            mkdir -p _site
-            cp -r ./* _site/
+            cp -r ./* /tmp/_site/
           fi
+          mv /tmp/_site _site
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
