@@ -21,24 +21,27 @@
     .sub { font-size: 12px; color: #94a3b8; }
     .pbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 12px; min-width: 165px; }
     .pval { font-size: 21px; font-weight: bold; color: #fbbf24; }
-    .btn { border: none; border-radius: 7px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn { border: none; border-radius: 7px; padding: 7px 11px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
     .btn:active { transform: scale(0.97); }
     .bgold { background: #f59e0b; color: #000; }
-    .bdark { background: #1e293b; color: #e2e8f0; }
+    .bdark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
     .bred { background: #ef4444; color: #fff; }
     .bgreen { background: #10b981; color: #000; }
     .g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
     .mini { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; }
     .grn { color: #10b981; font-weight: bold; font-size: 13px; margin-top: 3px; }
     .tfbar { display: flex; flex-wrap: wrap; gap: 4px; background: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; align-items: center; }
-    .tf { background: transparent; border: none; color: #94a3b8; padding: 5px 9px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .tf { background: transparent; border: none; color: #94a3b8; padding: 5px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
     .tf.active { background: #f59e0b; color: #000; }
-    #tv-chart { width: 100%; height: 340px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #1e293b; }
+    #tv-chart { width: 100%; height: 350px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #1e293b; }
     .chart-full { position: fixed !important; inset: 0; z-index: 9999; margin: 0 !important; border-radius: 0 !important; display: flex; flex-direction: column; }
     .chart-full #tv-chart { flex: 1; height: auto !important; }
     .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
-    input { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 7px; border-radius: 6px; margin-top: 4px; font-family: monospace; }
+    input, select { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 7px; border-radius: 6px; margin-top: 4px; font-family: monospace; }
     .jbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 9px; font-size: 11px; color: #94a3b8; margin-top: 10px; }
+    .color-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .c-pill { display: flex; align-items: center; gap: 4px; background: #090b10; border: 1px solid #1e293b; padding: 4px 8px; border-radius: 6px; font-size: 11px; }
+    input[type="color"] { width: 22px; height: 22px; padding: 0; border: none; background: none; margin: 0; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -48,18 +51,19 @@
         <div>
           <div style="color:#fbbf24;font-size:11px;font-weight:bold;">● TWELVEDATA PRO CHART ENGINE</div>
           <h1>XAUUSD SMC/ICT TERMINAL</h1>
-          <div class="sub">Real-Time Candles & MT5 Bridge (4H - 1H - 15M - 5M - 1M)</div>
+          <div class="sub">Clean Smart Money Zones & MT5 Automation</div>
         </div>
         <div class="pbox">
           <div class="row" style="font-size:10px;color:#94a3b8;">
             <span>XAU/USD</span>
             <span id="st" style="color:#10b981;">● LIVE</span>
           </div>
-          <div class="pval mono" id="price">$3653.99</div>
+          <div class="pval mono" id="price">$3654.01</div>
         </div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn bgold" id="btn-ref">Sync Candles</button>
+        <button type="button" class="btn bdark" id="btn-smc">SMC Zones: ON</button>
         <button type="button" class="btn bdark" id="btn-scr">MT5 Bot Settings</button>
       </div>
     </div>
@@ -67,15 +71,15 @@
     <div class="card g4">
       <div class="mini">
         <div class="sub">4H HTF Bias</div>
-        <div class="grn mono">▲ BULLISH</div>
+        <div class="grn mono" id="bias-4h">▲ BULLISH</div>
       </div>
       <div class="mini">
-        <div class="sub">1H Structure</div>
-        <div class="grn mono">▲ BULLISH</div>
+        <div class="sub">Active Order Block</div>
+        <div class="grn mono" id="ob-lbl">Scanning...</div>
       </div>
       <div class="mini">
-        <div class="sub">DXY Macro</div>
-        <div class="grn mono">▼ BEARISH (Aligned)</div>
+        <div class="sub">Active FVG Gap</div>
+        <div class="grn mono" id="fvg-lbl">Scanning...</div>
       </div>
       <div class="mini">
         <div class="sub">USD News</div>
@@ -98,6 +102,20 @@
           <button type="button" class="btn bdark" id="btn-full" style="padding:5px 8px;margin-left:4px;">⛶ Full</button>
         </div>
       </div>
+
+      <div class="color-row">
+        <div class="c-pill">
+          <span>Bull Candle:</span>
+          <input type="color" id="col-up" value="#10b981" />
+        </div>
+        <div class="c-pill">
+          <span>Bear Candle:</span>
+          <input type="color" id="col-dn" value="#ef4444" />
+        </div>
+        <button type="button" class="btn bdark" id="btn-preset" style="font-size:11px;padding:4px 8px;">Blue / White Theme</button>
+        <button type="button" class="btn bdark" id="btn-reset-col" style="font-size:11px;padding:4px 8px;">Default Colors</button>
+      </div>
+
       <div id="tv-chart"></div>
     </div>
 
@@ -124,22 +142,25 @@
         <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade</button>
         <button type="button" class="btn bred" id="btn-off">Stop Bot</button>
       </div>
-      <div class="jbox mono" id="log">System Ready. Waiting for SMC liquidity sweep & BOS confirmation...</div>
+      <div class="jbox mono" id="log">System Ready. Minimal SMC/ICT Engine active...</div>
     </div>
   </div>
 
   <script>
     const API_KEY = "1ac4d0771cf24f80bb5b986581c86901";
     let currentTF = "15min";
-    let basePrice = 3653.99;
+    let basePrice = 3654.01;
     let botRunning = false;
+    let smcEnabled = true;
     let chart, candleSeries;
+    let smcLines = [];
+    let lastCandles = [];
 
     function initApp() {
       const chartContainer = document.getElementById("tv-chart");
       chart = LightweightCharts.createChart(chartContainer, {
         layout: { background: { color: "#090b10" }, textColor: "#94a3b8" },
-        grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
+        grid: { vertLines: { color: "#151c2c" }, horzLines: { color: "#151c2c" } },
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
         timeScale: { borderColor: "#1e293b", timeVisible: true },
         rightPriceScale: { borderColor: "#1e293b" }
@@ -151,6 +172,27 @@
         borderVisible: false,
         wickUpColor: "#10b981",
         wickDownColor: "#ef4444"
+      });
+
+      document.getElementById("col-up").addEventListener("input", (e) => applyCandleColors(e.target.value, document.getElementById("col-dn").value));
+      document.getElementById("col-dn").addEventListener("input", (e) => applyCandleColors(document.getElementById("col-up").value, e.target.value));
+
+      document.getElementById("btn-preset").addEventListener("click", () => {
+        document.getElementById("col-up").value = "#3b82f6";
+        document.getElementById("col-dn").value = "#e2e8f0";
+        applyCandleColors("#3b82f6", "#e2e8f0");
+      });
+
+      document.getElementById("btn-reset-col").addEventListener("click", () => {
+        document.getElementById("col-up").value = "#10b981";
+        document.getElementById("col-dn").value = "#ef4444";
+        applyCandleColors("#10b981", "#ef4444");
+      });
+
+            document.getElementById("btn-smc").addEventListener("click", () => {
+        smcEnabled = !smcEnabled;
+        document.getElementById("btn-smc").textContent = smcEnabled ? "SMC Zones: ON" : "SMC Zones: OFF";
+        drawMinimalSMC(lastCandles);
       });
 
       document.querySelectorAll(".tf").forEach(btn => {
@@ -179,7 +221,7 @@
         const sl = document.getElementById("dsl").value;
         document.getElementById("botst").textContent = "● AUTO-TRADING ACTIVE";
         document.getElementById("botst").style.color = "#10b981";
-        document.getElementById("log").textContent = "Bot Started | Lot: " + lot + " | Daily Target: $" + tp + " | Max Loss: $" + sl;
+        document.getElementById("log").textContent = "Bot Armed | Lot: " + lot + " | Daily TP: $" + tp + " | Max SL: $" + sl;
       });
 
       document.getElementById("btn-off").addEventListener("click", () => {
@@ -193,58 +235,133 @@
         chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
       });
 
-      setInterval(() => {
-        const delta = (Math.random() - 0.5) * 0.6;
-        basePrice = +(basePrice + delta).toFixed(2);
-        updatePriceUI(basePrice);
-      }, 2000);
-
       loadCandles(currentTF);
+    }
+
+    function applyCandleColors(up, dn) {
+      candleSeries.applyOptions({
+        upColor: up,
+        downColor: dn,
+        wickUpColor: up,
+        wickDownColor: dn
+      });
+    }
+
+    function clearSMCLines() {
+      smcLines.forEach(line => candleSeries.removePriceLine(line));
+      smcLines = new Array();
+      candleSeries.setMarkers(new Array());
+    }
+
+    function drawMinimalSMC(candles) {
+      clearSMCLines();
+      if (!smcEnabled || candles.length < 10) {
+        document.getElementById("ob-lbl").textContent = "Hidden";
+        document.getElementById("fvg-lbl").textContent = "Hidden";
+        return;
+      }
+
+      let latestFVG = null;
+      let latestOB = null;
+      let markers = new Array();
+
+      for (let i = candles.length - 3; i >= Math.max(2, candles.length - 45); i--) {
+        const c1 = candles.at(i - 2);
+        const c2 = candles.at(i - 1);
+        const c3 = candles.at(i);
+
+        if (!latestFVG && c3.low > c1.high && (c3.low - c1.high) > 0.4) {
+          latestFVG = { type: "BULL FVG", top: c3.low, bottom: c1.high, time: c2.time };
+        }
+        if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.4) {
+          latestFVG = { type: "BEAR FVG", top: c1.low, bottom: c3.high, time: c2.time };
+        }
+
+        if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.2) {
+          latestOB = { type: "BULL OB", price: c2.low, time: c2.time };
+        }
+        if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.2) {
+          latestOB = { type: "BEAR OB", price: c2.high, time: c2.time };
+        }
+
+        if (latestFVG && latestOB) break;
+      }
+
+      if (latestFVG) {
+        const midFVG = +((latestFVG.top + latestFVG.bottom) / 2).toFixed(2);
+        const l1 = candleSeries.createPriceLine({
+          price: midFVG,
+          color: "#fbbf24",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: latestFVG.type
+        });
+        smcLines.push(l1);
+        markers.push({
+          time: latestFVG.time,
+          position: latestFVG.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#fbbf24",
+          shape: "circle",
+          text: "FVG"
+        });
+        document.getElementById("fvg-lbl").textContent = latestFVG.type + " @ " + midFVG;
+      } else {
+        document.getElementById("fvg-lbl").textContent = "None Nearby";
+      }
+
+      if (latestOB) {
+        const l2 = candleSeries.createPriceLine({
+          price: latestOB.price,
+          color: "#38bdf8",
+          lineWidth: 1,
+          lineStyle: 1,
+          axisLabelVisible: true,
+          title: latestOB.type
+        });
+        smcLines.push(l2);
+        markers.push({
+          time: latestOB.time,
+          position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#38bdf8",
+          shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown",
+          text: "OB"
+        });
+        document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
+      } else {
+        document.getElementById("ob-lbl").textContent = "None Nearby";
+      }
+
+      markers.sort((a, b) => a.time - b.time);
+      candleSeries.setMarkers(markers);
     }
 
     async function loadCandles(tf) {
       document.getElementById("log").textContent = "Loading " + tf + " candles...";
-      if (API_KEY && API_KEY !== "YOUR_TWELVEDATA_API_KEY") {
-        try {
-          const baseApi = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
-          const url = baseApi + tf + "&outputsize=100&apikey=" + API_KEY;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data.values) {
-            const formatted = data.values.reverse().map(d => ({
-              time: Math.floor(new Date(d.datetime).getTime() / 1000),
-              open: parseFloat(d.open),
-              high: parseFloat(d.high),
-              low: parseFloat(d.low),
-              close: parseFloat(d.close)
-            }));
-            candleSeries.setData(formatted);
-            basePrice = formatted[formatted.length - 1].close;
-            updatePriceUI(basePrice);
-            document.getElementById("log").textContent = "Live TwelveData (" + tf + ") synced successfully.";
-            return;
-          }
-        } catch (e) {
-          console.error(e);
+      try {
+        const baseApi = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
+        const url = baseApi + tf + "&outputsize=100&apikey=" + API_KEY;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.values) {
+          lastCandles = data.values.reverse().map(d => ({
+            time: Math.floor(new Date(d.datetime).getTime() / 1000),
+            open: parseFloat(d.open),
+            high: parseFloat(d.high),
+            low: parseFloat(d.low),
+            close: parseFloat(d.close)
+          }));
+          candleSeries.setData(lastCandles);
+          basePrice = lastCandles.at(-1).close;
+          updatePriceUI(basePrice);
+          drawMinimalSMC(lastCandles);
+          document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
+          return;
         }
+      } catch (e) {
+        console.error(e);
       }
-
-      const now = Math.floor(Date.now() / 1000);
-      const step = tf === "1min" ? 60 : tf === "5min" ? 300 : tf === "15min" ? 900 : tf === "1h" ? 3600 : 14400;
-      let simData = [];
-      let p = basePrice - 8;
-      for (let i = 80; i >= 0; i--) {
-        let o = p;
-        let c = o + (Math.random() - 0.48) * 2.5;
-        let h = Math.max(o, c) + Math.random() * 1.5;
-        let l = Math.min(o, c) - Math.random() * 1.5;
-        simData.push({ time: now - i * step, open: +o.toFixed(2), high: +h.toFixed(2), low: +l.toFixed(2), close: +c.toFixed(2) });
-        p = c;
-      }
-      basePrice = p;
-      candleSeries.setData(simData);
-      updatePriceUI(basePrice);
-      document.getElementById("log").textContent = "Chart updated (" + tf + "). Add TwelveData API key for real feed.";
+      document.getElementById("log").textContent = "Feed standby (Weekend/Offline).";
     }
 
     function updatePriceUI(val) {
