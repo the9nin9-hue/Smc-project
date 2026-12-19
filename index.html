@@ -21,11 +21,11 @@
     .dot { width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; }
     h1 { font-size: 20px; font-weight: 800; color: #ffffff; margin-top: 4px; }
     .subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .price-box { background-color: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 14px; min-width: 165px; }
+    .price-box { background-color: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 14px; min-width: 175px; }
     .price-label { font-size: 10px; color: #94a3b8; display: flex; justify-content: space-between; gap: 8px; }
     .price-val { font-size: 22px; font-weight: 700; color: #fbbf24; margin-top: 2px; }
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-gold { background-color: #f59e0b; color: #000000; }
     .btn-dark { background-color: #1e293b; color: #e2e8f0; }
     .btn-red { background-color: #e11d48; color: #ffffff; }
@@ -37,7 +37,7 @@
     .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .tp-text { font-size: 12px; color: #10b981; font-weight: 700; margin-top: 4px; }
     .tf-bar { display: flex; gap: 4px; background-color: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; }
-    .tf-btn { background: transparent; border: none; color: #94a3b8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tf-btn { background: transparent; border: none; color: #94a3b8; padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .tf-btn.active { background-color: #f59e0b; color: #000000; }
     .chart-wrapper { background-color: #090b10; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .level-banner { font-size: 11px; padding: 5px 8px; border-radius: 5px; display: flex; justify-content: space-between; font-weight: 700; }
@@ -45,7 +45,7 @@
     .lvl-entry { background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b; color: #fbbf24; }
     .lvl-sl { background: rgba(244, 63, 94, 0.12); border-left: 3px solid #f43f5e; color: #fb7185; }
     .candles-box { height: 120px; display: flex; align-items: flex-end; justify-content: space-around; padding: 10px 8px; border-top: 1px dashed #1e293b; border-bottom: 1px dashed #1e293b; }
-    .candle { width: 11px; border-radius: 2px; }
+    .candle { width: 11px; border-radius: 2px; transition: height 0.3s ease; }
     .c-green { background-color: #10b981; }
     .c-red { background-color: #f43f5e; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -73,8 +73,8 @@
         </div>
       </div>
       <div class="btn-group">
-        <button class="btn btn-gold" onclick="fetchLiveGold()">Refresh Live Price</button>
-        <button class="btn btn-dark" onclick="document.getElementById('mt5-panel').scrollIntoView({behavior:'smooth'})">MT5 Bot Settings</button>
+        <button type="button" class="btn btn-gold" onclick="fetchLiveGold()">Refresh Live Price</button>
+        <button type="button" class="btn btn-dark" onclick="document.getElementById('mt5-panel').scrollIntoView({behavior:'smooth'})">MT5 Bot Settings</button>
       </div>
     </div>
 
@@ -88,21 +88,21 @@
     <div class="card">
       <div class="chart-header">
         <div>
-          <h2 style="font-size: 16px; color: #fff;">XAUUSD Price Action &amp; Liquidity Map</h2>
+          <h2 style="font-size: 16px; color: #fff;">XAUUSD Price Action (<span id="tf-label">15M</span>)</h2>
           <div class="tp-text mono" id="dynamic-levels">TP: 2674.70 • ENTRY: 2657.20 • SL: 2653.70</div>
         </div>
         <div class="tf-bar">
-          <button class="tf-btn mono" onclick="selectTF(this)">1M</button>
-          <button class="tf-btn mono" onclick="selectTF(this)">3M</button>
-          <button class="tf-btn mono active" onclick="selectTF(this)">15M</button>
-          <button class="tf-btn mono" onclick="selectTF(this)">1H</button>
-          <button class="tf-btn mono" onclick="selectTF(this)">4H</button>
+          <button type="button" class="tf-btn mono" onclick="selectTF(this, '1M')">1M</button>
+          <button type="button" class="tf-btn mono" onclick="selectTF(this, '3M')">3M</button>
+          <button type="button" class="tf-btn mono active" onclick="selectTF(this, '15M')">15M</button>
+          <button type="button" class="tf-btn mono" onclick="selectTF(this, '1H')">1H</button>
+          <button type="button" class="tf-btn mono" onclick="selectTF(this, '4H')">4H</button>
         </div>
       </div>
 
       <div class="chart-wrapper mono">
         <div class="level-banner lvl-tp"><span>TAKE PROFIT (TP)</span><span id="lbl-tp">2674.70 (+150 Pips)</span></div>
-        <div class="candles-box">
+        <div class="candles-box" id="candles-box">
           <div class="candle c-green" style="height: 36px; margin-bottom: 10px;"></div>
           <div class="candle c-red" style="height: 26px; margin-bottom: 18px;"></div>
           <div class="candle c-green" style="height: 34px; margin-bottom: 14px;"></div>
@@ -112,14 +112,14 @@
           <div class="candle c-green" style="height: 58px; margin-bottom: 18px;"></div>
           <div class="candle c-green" style="height: 72px; margin-bottom: 28px;"></div>
         </div>
-        <div class="level-banner lvl-entry"><span>ENTRY ZONE (15M OB + FVG)</span><span id="lbl-entry">2657.20</span></div>
-        <div class="level-banner lvl-sl"><span>INVALIDATION STOP LOSS (SL)</span><span id="lbl-sl">2653.70 (-35 Pips)</span></div>
+        <div class="level-banner lvl-entry"><span>ENTRY ZONE (OB + FVG)</span><span id="lbl-entry">2657.20</span></div>
+        <div class="level-banner lvl-sl"><span>STOP LOSS (SL)</span><span id="lbl-sl">2653.70 (-35 Pips)</span></div>
       </div>
 
       <div class="grid-3">
-        <div class="mini-box"><div class="mini-title">15M Liquidity Sweep</div><div class="mini-val-green mono">✔ SSL Swept Confirmed</div></div>
-        <div class="mini-box"><div class="mini-title">3M / 1M Structure Shift</div><div class="mini-val-green mono">✔ MSS + Displacement</div></div>
-        <div class="mini-box"><div class="mini-title">PD Array &amp; Inducement</div><div class="mini-val-green mono">✔ Bullish FVG + OB + IDM</div></div>
+        <div class="mini-box"><div class="mini-title">Liquidity Sweep</div><div class="mini-val-green mono">✔ SSL Swept Confirmed</div></div>
+        <div class="mini-box"><div class="mini-title">Structure Shift</div><div class="mini-val-green mono">✔ MSS + Displacement</div></div>
+        <div class="mini-box"><div class="mini-title">PD Array &amp; IDM</div><div class="mini-val-green mono">✔ Bullish FVG + OB + IDM</div></div>
       </div>
     </div>
 
@@ -132,13 +132,10 @@
         <div class="signal-buy mono" id="active-signal">ACTIVE SIGNAL: BUY XAUUSD @ 2657.20</div>
         <div class="subtitle">R:R Ratio 1:4.28 • Strict Top-Down Rules Passed</div>
       </div>
-      <button class="btn btn-gold" id="eval-btn" onclick="evaluateSetup()">Evaluate Setup</button>
+      <button type="button" class="btn btn-gold" id="eval-btn" onclick="evaluateSetup()">Evaluate Setup</button>
     </div>
 
     <div class="card" id="mt5-panel">
       <div class="header-top">
         <h3 style="font-size: 16px; color: #fff;">MT5 Gold Bot &amp; Daily Risk Guard</h3>
         <span id="bot-badge" class="mono" style="font-size: 11px; color: #10b981; font-weight: 700;">● BOT ARMED (ACTIVE)</span>
-      </div>
-      <div class="form-grid">
-        <div class="input-group"><label>Lot Size</label><input type="number" id="in-lot" value="0.10" step="0.01" oninput="updateBridge()" /></div>
