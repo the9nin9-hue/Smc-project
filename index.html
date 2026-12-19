@@ -1,161 +1,356 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>XAUUSD Live Institutional SMC/ICT Terminal</title>
-  <script src="https://tailwindcss.com"></script>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #090b10;
       color: #e2e8f0;
+      padding: 16px;
+      line-height: 1.5;
     }
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    .glass-card {
-      background: rgba(17, 22, 34, 0.92);
-      border: 1px solid rgba(51, 65, 85, 0.65);
-      border-radius: 0.75rem;
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+    }
+    .card {
+      background-color: #111622;
+      border: 1px solid #263147;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    /* Header */
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .price-box {
+      background-color: #090b10;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+    .price-label {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .price-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background-color: #f59e0b;
+      color: #000000;
+    }
+    .btn-dark {
+      background-color: #1e293b;
+      color: #e2e8f0;
+    }
+    /* Grid 4 */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .mini-box {
+      background-color: #090b10;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .mini-title {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .mini-val-green {
+      font-size: 13px;
+      font-weight: 700;
+      color: #10b981;
+      margin-top: 4px;
+    }
+    /* Chart Area */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tp-text {
+      font-size: 12px;
+      color: #10b981;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .tf-bar {
+      display: flex;
+      gap: 4px;
+      background-color: #090b10;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background-color: #f59e0b;
+      color: #000000;
+    }
+    .chart-canvas {
+      background-color: #090b10;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      height: 220px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 24px 16px;
+      overflow: hidden;
+    }
+    .line-tp {
+      position: absolute;
+      top: 22px;
+      left: 12px;
+      right: 12px;
+      border-top: 1px dashed #10b981;
+      color: #10b981;
+      font-size: 11px;
+      padding-top: 3px;
+    }
+    .line-entry {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      right: 12px;
+      border-top: 1px dashed #f59e0b;
+      color: #fbbf24;
+      font-size: 11px;
+      padding-top: 3px;
+    }
+    .line-sl {
+      position: absolute;
+      bottom: 22px;
+      left: 12px;
+      right: 12px;
+      border-top: 1px dashed #f43f5e;
+      color: #fb7185;
+      font-size: 11px;
+      padding-top: 3px;
+    }
+    .candle {
+      width: 12px;
+      border-radius: 2px;
+      z-index: 2;
+    }
+    .c-green { background-color: #10b981; }
+    .c-red { background-color: #f43f5e; }
+    /* Grid 3 */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    /* Gatekeeper */
+    .gatekeeper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .badge-conf {
+      display: inline-block;
+      background-color: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #10b981;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 8px;
+    }
+    .signal-buy {
+      font-size: 15px;
+      font-weight: 800;
+      color: #10b981;
+      margin-top: 6px;
     }
   </style>
 </head>
-<body class="min-h-screen p-3 md:p-6 max-w-5xl mx-auto space-y-5">
+<body>
+  <div class="container">
 
-  <!-- Header & Spot Price -->
-  <header class="glass-card p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-    <div>
-      <div class="flex items-center gap-2">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Institutional Engine</span>
+    <!-- Header -->
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <div class="badge-live mono"><span class="dot"></span> INSTITUTIONAL ENGINE</div>
+          <h1>XAUUSD SMC/ICT TERMINAL</h1>
+          <div class="subtitle">Top-Down Multi-Timeframe Liquidity &amp; PD Array Engine (4H → 1H → 15M → 3M → 1M)</div>
+        </div>
+        <div class="price-box">
+          <div class="price-label mono">XAU/USD SPOT</div>
+          <div class="price-val mono" id="spot-price">$2659.70</div>
+        </div>
       </div>
-      <h1 class="text-xl md:text-2xl font-bold text-white mt-1">XAUUSD SMC/ICT TERMINAL</h1>
-      <p class="text-xs text-slate-400 mt-0.5">Top-Down Multi-Timeframe Liquidity &amp; PD Array Engine (4H → 1H → 15M → 3M → 1M)</p>
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-      <div class="bg-[#090b10] border border-slate-800 rounded-lg px-4 py-2">
-        <div class="text-[11px] text-slate-400 font-mono">XAU/USD SPOT</div>
-        <div id="spot-price" class="text-xl font-bold font-mono text-amber-400">$2659.70</div>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="switchTab('desk')" class="px-3 py-2 rounded-lg bg-amber-500 text-black text-xs font-semibold hover:bg-amber-400 transition">Live Desk</button>
-        <button onclick="switchTab('backtest')" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 text-xs font-medium hover:bg-slate-700 transition">Backtester</button>
-        <button onclick="switchTab('vision')" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 text-xs font-medium hover:bg-slate-700 transition">Chart Vision</button>
+      <div class="btn-group">
+        <button class="btn btn-gold" onclick="setMode('Live Desk')">Live Desk</button>
+        <button class="btn btn-dark" onclick="setMode('Backtester')">Backtester</button>
+        <button class="btn btn-dark" onclick="setMode('Chart Vision')">Chart Vision</button>
       </div>
     </div>
-  </header>
 
-  <!-- Macro & HTF Bias Bar -->
-  <section class="glass-card p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-    <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800/80">
-      <div class="text-slate-400">4H HTF Bias</div>
-      <div class="text-emerald-400 font-bold font-mono mt-1">▲ BULLISH</div>
+    <!-- Macro & HTF Bias -->
+    <div class="card grid-4">
+      <div class="mini-box">
+        <div class="mini-title">4H HTF Bias</div>
+        <div class="mini-val-green mono">▲ BULLISH</div>
+      </div>
+      <div class="mini-box">
+        <div class="mini-title">1H Structure</div>
+        <div class="mini-val-green mono">▲ BULLISH</div>
+      </div>
+      <div class="mini-box">
+        <div class="mini-title">DXY Macro Correlation</div>
+        <div class="mini-val-green mono">▼ BEARISH (Aligned)</div>
+      </div>
+      <div class="mini-box">
+        <div class="mini-title">USD High-Impact News</div>
+        <div class="mini-val-green mono">✔ CLEAR</div>
+      </div>
     </div>
-    <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800/80">
-      <div class="text-slate-400">1H Structure</div>
-      <div class="text-emerald-400 font-bold font-mono mt-1">▲ BULLISH</div>
-    </div>
-    <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800/80">
-      <div class="text-slate-400">DXY Macro Correlation</div>
-      <div class="text-emerald-400 font-bold font-mono mt-1">▼ BEARISH (Aligned)</div>
-    </div>
-    <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800/80">
-      <div class="text-slate-400">USD High-Impact News</div>
-      <div class="text-emerald-400 font-bold font-mono mt-1">✔ CLEAR</div>
-    </div>
-  </section>
 
-  <!-- Price Action & Liquidity Map -->
-  <section class="glass-card p-4 md:p-5 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- Price Action & Liquidity Map -->
+    <div class="card">
+      <div class="chart-header">
+        <div>
+          <h2 style="font-size: 17px; color: #fff;">XAUUSD Price Action &amp; Liquidity Map</h2>
+          <div class="tp-text mono">TP TARGET: 2674.50 (+150 Pips) • 15M FVG + OB CONFLUENCE</div>
+        </div>
+        <div class="tf-bar">
+          <button class="tf-btn mono" onclick="selectTF(this)">1M</button>
+          <button class="tf-btn mono" onclick="selectTF(this)">3M</button>
+          <button class="tf-btn mono active" onclick="selectTF(this)">15M</button>
+          <button class="tf-btn mono" onclick="selectTF(this)">1H</button>
+          <button class="tf-btn mono" onclick="selectTF(this)">4H</button>
+        </div>
+      </div>
+
+      <div class="chart-canvas mono">
+        <div class="line-tp">TP: 2674.50 (+150 Pips)</div>
+        <div class="line-entry">Entry Zone: 2644.50 (15M OB + FVG)</div>
+        <div class="line-sl">SL: 2636.00 (-35 Pips) | SSL Swept @ 2636.40</div>
+
+        <div class="candle c-green" style="height: 65px; margin-bottom: 10px;"></div>
+        <div class="candle c-red" style="height: 45px; margin-bottom: 25px;"></div>
+        <div class="candle c-green" style="height: 55px; margin-bottom: 18px;"></div>
+        <div class="candle c-red" style="height: 75px; margin-bottom: 0px;"></div>
+        <div class="candle c-red" style="height: 40px; margin-bottom: -6px;"></div>
+        <div class="candle c-green" style="height: 70px; margin-bottom: 8px;"></div>
+        <div class="candle c-green" style="height: 95px; margin-bottom: 24px;"></div>
+        <div class="candle c-green" style="height: 115px; margin-bottom: 42px;"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="mini-box">
+          <div class="mini-title">15M Liquidity Sweep</div>
+          <div class="mini-val-green mono">✔ SSL Swept (2636.40)</div>
+        </div>
+        <div class="mini-box">
+          <div class="mini-title">3M / 1M Structure Shift</div>
+          <div class="mini-val-green mono">✔ MSS + Displacement</div>
+        </div>
+        <div class="mini-box">
+          <div class="mini-title">PD Array &amp; Inducement</div>
+          <div class="mini-val-green mono">✔ Bullish FVG + OB + IDM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Institutional Gatekeeper -->
+    <div class="card gatekeeper">
       <div>
-        <h2 class="text-base md:text-lg font-bold text-white">XAUUSD Price Action &amp; Liquidity Map</h2>
-        <p class="text-xs text-emerald-400 font-mono mt-0.5">TP TARGET: 2674.50 (+150 Pips) • 15M FVG + OB CONFLUENCE</p>
+        <div style="display: flex; align-items: center;">
+          <h3 style="font-size: 16px; color: #fff;">Institutional Gatekeeper</h3>
+          <span class="badge-conf mono">CONFIDENCE: 88%</span>
+        </div>
+        <div class="signal-buy mono">ACTIVE SIGNAL: BUY XAUUSD @ 2644.50</div>
+        <div class="subtitle">R:R Ratio 1:4.28 • Strict Top-Down Rules Passed</div>
       </div>
-      <div class="flex items-center gap-1.5 bg-[#090b10] p-1 rounded-lg border border-slate-800">
-        <button class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white" onclick="selectTF(this)">1M</button>
-        <button class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white" onclick="selectTF(this)">3M</button>
-        <button class="tf-btn px-2.5 py-1 rounded text-xs font-mono bg-amber-500 text-black font-bold" onclick="selectTF(this)">15M</button>
-        <button class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white" onclick="selectTF(this)">1H</button>
-        <button class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white" onclick="selectTF(this)">4H</button>
-      </div>
+      <button class="btn btn-gold" id="eval-btn" onclick="evaluateSetup()">Evaluate Setup</button>
     </div>
 
-    <!-- Visual Candlestick Canvas -->
-    <div class="w-full h-56 bg-[#090b10] rounded-lg border border-slate-800 relative overflow-hidden flex items-end justify-around px-4 py-6">
-      <div class="absolute top-6 left-3 right-3 border-t border-dashed border-emerald-500/60 text-[10px] font-mono text-emerald-400 pt-1">TP: 2674.50 (+150 Pips)</div>
-      <div class="absolute top-1/2 left-3 right-3 border-t border-dashed border-amber-500/60 text-[10px] font-mono text-amber-400 pt-1">Entry Zone: 2644.50 (15M OB + FVG)</div>
-      <div class="absolute bottom-5 left-3 right-3 border-t border-dashed border-rose-500/60 text-[10px] font-mono text-rose-400 pt-1">SL: 2636.00 (-35 Pips) | SSL Swept @ 2636.40</div>
-
-      <div class="w-2.5 h-16 bg-emerald-500 rounded-sm"></div>
-      <div class="w-2.5 h-12 bg-rose-500 rounded-sm mb-4"></div>
-      <div class="w-2.5 h-14 bg-emerald-500 rounded-sm mb-2"></div>
-      <div class="w-2.5 h-20 bg-rose-500 rounded-sm -mb-2"></div>
-      <div class="w-2.5 h-10 bg-rose-500 rounded-sm -mb-3"></div>
-      <div class="w-2.5 h-18 bg-emerald-500 rounded-sm mb-1"></div>
-      <div class="w-2.5 h-24 bg-emerald-500 rounded-sm mb-5"></div>
-      <div class="w-2.5 h-28 bg-emerald-500 rounded-sm mb-9"></div>
-    </div>
-
-    <!-- Confluence Checklist -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800">
-        <span class="text-slate-400 block">15M Liquidity Sweep</span>
-        <span class="text-emerald-400 font-mono font-semibold mt-1 block">✔ SSL Swept (2636.40)</span>
-      </div>
-      <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800">
-        <span class="text-slate-400 block">3M / 1M Structure Shift</span>
-        <span class="text-emerald-400 font-mono font-semibold mt-1 block">✔ MSS + Displacement</span>
-      </div>
-      <div class="bg-[#090b10] p-3 rounded-lg border border-slate-800">
-        <span class="text-slate-400 block">PD Array &amp; Inducement</span>
-        <span class="text-emerald-400 font-mono font-semibold mt-1 block">✔ Bullish FVG + OB + IDM</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Institutional Gatekeeper -->
-  <section class="glass-card p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div class="space-y-1">
-      <div class="flex items-center gap-2">
-        <h3 class="text-base font-bold text-white">Institutional Gatekeeper</h3>
-        <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-mono">CONFIDENCE: 88%</span>
-      </div>
-      <p class="text-sm font-mono text-emerald-400 font-bold">ACTIVE SIGNAL: BUY XAUUSD @ 2644.50</p>
-      <p class="text-xs text-slate-400">R:R Ratio 1:4.28 • Strict Top-Down Rules Passed</p>
-    </div>
-
-    <div class="flex items-center gap-3">
-      <button onclick="evaluateSetup()" id="eval-btn" class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs transition">
-        Evaluate Setup
-      </button>
-    </div>
-  </section>
+  </div>
 
   <script>
     function selectTF(btn) {
-      document.querySelectorAll('.tf-btn').forEach(b => {
-        b.className = 'tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white';
-      });
-      btn.className = 'tf-btn px-2.5 py-1 rounded text-xs font-mono bg-amber-500 text-black font-bold';
-    }
-
-    function evaluateSetup() {
-      const btn = document.getElementById('eval-btn');
-      btn.textContent = 'Checking SMC Rules...';
-      setTimeout(() => {
-        btn.textContent = '✔ Setup Verified (88%)';
-      }, 600);
-    }
-
-    function switchTab(tab) {
-      alert('Switched view mode: ' + tab.toUpperCase());
-    }
-  </script>
-</body>
-</html>
