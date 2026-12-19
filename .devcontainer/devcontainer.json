@@ -1,0 +1,8 @@
+{
+  "name": "SMC Auto Run",
+  "image": "https://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postStartCommand": "COMPOSE_FILE=$(find . -name '*docker-compose*.yml' | head -n 1) && docker compose -f \"$COMPOSE_FILE\" up --build -d"
+}
