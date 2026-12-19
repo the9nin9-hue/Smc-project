@@ -5,268 +5,124 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>XAUUSD Live Institutional SMC/ICT Terminal</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #090b10;
       color: #e2e8f0;
-      padding: 16px;
+      padding: 14px;
       line-height: 1.5;
     }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .mono {
-      font-family: "Courier New", Courier, monospace;
-    }
-    .card {
-      background-color: #111622;
-      border: 1px solid #263147;
-      border-radius: 12px;
-      padding: 18px;
-    }
-    /* Header */
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    .badge-live {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fbbf24;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      background-color: #10b981;
-      border-radius: 50%;
-    }
-    h1 {
-      font-size: 22px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-top: 4px;
-    }
-    .subtitle {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .price-box {
-      background-color: #090b10;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 10px 16px;
-    }
-    .price-label {
-      font-size: 11px;
-      color: #94a3b8;
-    }
-    .price-val {
-      font-size: 22px;
-      font-weight: 700;
-      color: #fbbf24;
-    }
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-gold {
-      background-color: #f59e0b;
-      color: #000000;
-    }
-    .btn-dark {
-      background-color: #1e293b;
-      color: #e2e8f0;
-    }
-    /* Grid 4 */
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    .mini-box {
-      background-color: #090b10;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 12px;
-    }
-    .mini-title {
-      font-size: 11px;
-      color: #94a3b8;
-    }
-    .mini-val-green {
-      font-size: 13px;
-      font-weight: 700;
-      color: #10b981;
-      margin-top: 4px;
-    }
-    /* Chart Area */
-    .chart-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .tp-text {
-      font-size: 12px;
-      color: #10b981;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .tf-bar {
-      display: flex;
-      gap: 4px;
-      background-color: #090b10;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
-    }
-    .tf-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tf-btn.active {
-      background-color: #f59e0b;
-      color: #000000;
-    }
-    .chart-canvas {
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .mono { font-family: "Courier New", Courier, monospace; }
+    .card { background-color: #111622; border: 1px solid #263147; border-radius: 12px; padding: 16px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .badge-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #fbbf24; letter-spacing: 1px; }
+    .dot { width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    h1 { font-size: 20px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    .subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .price-box { background-color: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 14px; min-width: 150px; }
+    .price-label { font-size: 10px; color: #94a3b8; display: flex; justify-content: space-between; }
+    .price-val { font-size: 22px; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-gold { background-color: #f59e0b; color: #000000; }
+    .btn-dark { background-color: #1e293b; color: #e2e8f0; }
+    .btn-red { background-color: #e11d48; color: #ffffff; }
+    .btn-green { background-color: #10b981; color: #000000; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .mini-box { background-color: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 11px; }
+    .mini-title { font-size: 11px; color: #94a3b8; }
+    .mini-val-green { font-size: 13px; font-weight: 700; color: #10b981; margin-top: 4px; }
+    .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .tp-text { font-size: 12px; color: #10b981; font-weight: 700; margin-top: 4px; }
+    .tf-bar { display: flex; gap: 4px; background-color: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; }
+    .tf-btn { background: transparent; border: none; color: #94a3b8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tf-btn.active { background-color: #f59e0b; color: #000000; }
+
+    /* Fixed Chart Canvas for Mobile & Desktop */
+    .chart-wrapper {
       background-color: #090b10;
       border: 1px solid #1e293b;
       border-radius: 10px;
-      height: 220px;
-      position: relative;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .level-banner {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lvl-tp { background: rgba(16, 185, 129, 0.12); border-left: 3px solid #10b981; color: #10b981; }
+    .lvl-entry { background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b; color: #fbbf24; }
+    .lvl-sl { background: rgba(244, 63, 94, 0.12); border-left: 3px solid #f43f5e; color: #fb7185; }
+    .candles-box {
+      height: 130px;
       display: flex;
       align-items: flex-end;
       justify-content: space-around;
-      padding: 24px 16px;
+      padding: 10px 8px;
+      border-top: 1px dashed #1e293b;
+      border-bottom: 1px dashed #1e293b;
       overflow: hidden;
     }
-    .line-tp {
-      position: absolute;
-      top: 22px;
-      left: 12px;
-      right: 12px;
-      border-top: 1px dashed #10b981;
-      color: #10b981;
-      font-size: 11px;
-      padding-top: 3px;
-    }
-    .line-entry {
-      position: absolute;
-      top: 50%;
-      left: 12px;
-      right: 12px;
-      border-top: 1px dashed #f59e0b;
-      color: #fbbf24;
-      font-size: 11px;
-      padding-top: 3px;
-    }
-    .line-sl {
-      position: absolute;
-      bottom: 22px;
-      left: 12px;
-      right: 12px;
-      border-top: 1px dashed #f43f5e;
-      color: #fb7185;
-      font-size: 11px;
-      padding-top: 3px;
-    }
-    .candle {
-      width: 12px;
-      border-radius: 2px;
-      z-index: 2;
-    }
+    .candle { width: 11px; border-radius: 2px; }
     .c-green { background-color: #10b981; }
     .c-red { background-color: #f43f5e; }
-    /* Grid 3 */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    /* Gatekeeper */
-    .gatekeeper {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    .badge-conf {
-      display: inline-block;
-      background-color: rgba(16, 185, 129, 0.15);
-      border: 1px solid #10b981;
-      color: #10b981;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .gatekeeper { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .badge-conf { display: inline-block; background-color: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-left: 8px; }
+    .signal-buy { font-size: 15px; font-weight: 800; color: #10b981; margin-top: 6px; }
+
+    /* MT5 Bot Control Panel */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+    .input-group label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .input-group input {
+      width: 100%;
+      background: #090b10;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 8px 10px;
       border-radius: 6px;
-      margin-left: 8px;
+      font-size: 13px;
     }
-    .signal-buy {
-      font-size: 15px;
-      font-weight: 800;
-      color: #10b981;
-      margin-top: 6px;
+    .json-box {
+      background: #090b10;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      color: #38bdf8;
+      margin-top: 12px;
+      word-break: break-all;
     }
   </style>
 </head>
 <body>
   <div class="container">
 
-    <!-- Header -->
+    <!-- Header & Live Gold Feed -->
     <div class="card">
       <div class="header-top">
         <div>
-          <div class="badge-live mono"><span class="dot"></span> INSTITUTIONAL ENGINE</div>
+          <div class="badge-live mono"><span class="dot"></span> LIVE INSTITUTIONAL ENGINE</div>
           <h1>XAUUSD SMC/ICT TERMINAL</h1>
-          <div class="subtitle">Top-Down Multi-Timeframe Liquidity &amp; PD Array Engine (4H → 1H → 15M → 3M → 1M)</div>
+          <div class="subtitle">Multi-Timeframe Liquidity &amp; MT5 Bridge (4H → 1H → 15M → 3M → 1M)</div>
         </div>
         <div class="price-box">
-          <div class="price-label mono">XAU/USD SPOT</div>
-          <div class="price-val mono" id="spot-price">$2659.70</div>
+          <div class="price-label mono"><span>XAU/USD LIVE</span><span id="feed-status" style="color:#10b981;">SYNC</span></div>
+          <div class="price-val mono" id="spot-price">Loading...</div>
         </div>
       </div>
       <div class="btn-group">
-        <button class="btn btn-gold" onclick="setMode('Live Desk')">Live Desk</button>
-        <button class="btn btn-dark" onclick="setMode('Backtester')">Backtester</button>
-        <button class="btn btn-dark" onclick="setMode('Chart Vision')">Chart Vision</button>
+        <button class="btn btn-gold" onclick="fetchLiveGold()">Refresh Live Price</button>
+        <button class="btn btn-dark" onclick="document.getElementById('mt5-panel').scrollIntoView({behavior:'smooth'})">MT5 Bot Settings</button>
       </div>
     </div>
 
@@ -290,12 +146,12 @@
       </div>
     </div>
 
-    <!-- Price Action & Liquidity Map -->
+    <!-- Fixed Price Action & Liquidity Map -->
     <div class="card">
       <div class="chart-header">
         <div>
-          <h2 style="font-size: 17px; color: #fff;">XAUUSD Price Action &amp; Liquidity Map</h2>
-          <div class="tp-text mono">TP TARGET: 2674.50 (+150 Pips) • 15M FVG + OB CONFLUENCE</div>
+          <h2 style="font-size: 16px; color: #fff;">XAUUSD Price Action &amp; Liquidity Map</h2>
+          <div class="tp-text mono" id="dynamic-levels">Calculating Dynamic Levels...</div>
         </div>
         <div class="tf-bar">
           <button class="tf-btn mono" onclick="selectTF(this)">1M</button>
@@ -306,25 +162,26 @@
         </div>
       </div>
 
-      <div class="chart-canvas mono">
-        <div class="line-tp">TP: 2674.50 (+150 Pips)</div>
-        <div class="line-entry">Entry Zone: 2644.50 (15M OB + FVG)</div>
-        <div class="line-sl">SL: 2636.00 (-35 Pips) | SSL Swept @ 2636.40</div>
-
-        <div class="candle c-green" style="height: 65px; margin-bottom: 10px;"></div>
-        <div class="candle c-red" style="height: 45px; margin-bottom: 25px;"></div>
-        <div class="candle c-green" style="height: 55px; margin-bottom: 18px;"></div>
-        <div class="candle c-red" style="height: 75px; margin-bottom: 0px;"></div>
-        <div class="candle c-red" style="height: 40px; margin-bottom: -6px;"></div>
-        <div class="candle c-green" style="height: 70px; margin-bottom: 8px;"></div>
-        <div class="candle c-green" style="height: 95px; margin-bottom: 24px;"></div>
-        <div class="candle c-green" style="height: 115px; margin-bottom: 42px;"></div>
+      <div class="chart-wrapper mono">
+        <div class="level-banner lvl-tp"><span>TAKE PROFIT (TP)</span><span id="lbl-tp">--</span></div>
+        <div class="candles-box">
+          <div class="candle c-green" style="height: 36px; margin-bottom: 10px;"></div>
+          <div class="candle c-red" style="height: 26px; margin-bottom: 18px;"></div>
+          <div class="candle c-green" style="height: 34px; margin-bottom: 14px;"></div>
+          <div class="candle c-red" style="height: 44px; margin-bottom: 2px;"></div>
+          <div class="candle c-red" style="height: 22px; margin-bottom: 0px;"></div>
+          <div class="candle c-green" style="height: 42px; margin-bottom: 8px;"></div>
+          <div class="candle c-green" style="height: 58px; margin-bottom: 18px;"></div>
+          <div class="candle c-green" style="height: 72px; margin-bottom: 28px;"></div>
+        </div>
+        <div class="level-banner lvl-entry"><span>ENTRY ZONE (15M OB + FVG)</span><span id="lbl-entry">--</span></div>
+        <div class="level-banner lvl-sl"><span>INVALIDATION STOP LOSS (SL)</span><span id="lbl-sl">--</span></div>
       </div>
 
       <div class="grid-3">
         <div class="mini-box">
           <div class="mini-title">15M Liquidity Sweep</div>
-          <div class="mini-val-green mono">✔ SSL Swept (2636.40)</div>
+          <div class="mini-val-green mono">✔ SSL Swept Confirmed</div>
         </div>
         <div class="mini-box">
           <div class="mini-title">3M / 1M Structure Shift</div>
@@ -344,13 +201,4 @@
           <h3 style="font-size: 16px; color: #fff;">Institutional Gatekeeper</h3>
           <span class="badge-conf mono">CONFIDENCE: 88%</span>
         </div>
-        <div class="signal-buy mono">ACTIVE SIGNAL: BUY XAUUSD @ 2644.50</div>
-        <div class="subtitle">R:R Ratio 1:4.28 • Strict Top-Down Rules Passed</div>
-      </div>
-      <button class="btn btn-gold" id="eval-btn" onclick="evaluateSetup()">Evaluate Setup</button>
-    </div>
-
-  </div>
-
-  <script>
-    function selectTF(btn) {
+        <div class="signal-buy mono" id="active-signal">ACTIVE SIGNAL: BUY XAUUSD</div>
