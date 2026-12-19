@@ -15,58 +15,229 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Clean hidden characters and run build scripts
+      - name: Generate Complete SMC Terminal Frontend
         run: |
-          python -c "import glob; [open(f, 'w', encoding='utf-8').write(open(f, encoding='utf-8').read().replace('\u00a0', ' ')) for f in glob.glob('*.py')]"
-          python build_part1.py
-          python build_part2.py
-          python build_part3.py
-          echo "=== Generated Files ==="
-          find . -maxdepth 4 -not -path '*/.*'
+          mkdir -p frontend/src/app frontend/src/components
+          
+          cat << 'EOF' > frontend/package.json
+          {
+            "name": "xauusd-smc-frontend",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": {
+              "build": "next build"
+            },
+            "dependencies": {
+              "lucide-react": "^0.468.0",
+              "next": "14.2.21",
+              "react": "^18.3.1",
+              "react-dom": "^18.3.1"
+            },
+            "devDependencies": {
+              "@types/node": "^22.10.2",
+              "@types/react": "^18.3.18",
+              "@types/react-dom": "^18.3.5",
+              "autoprefixer": "^10.4.20",
+              "postcss": "^8.4.49",
+              "tailwindcss": "^3.4.17",
+              "typescript": "^5.7.2"
+            }
+          }
+          EOF
 
-      - name: Build Frontend for Web
-        run: |
-          mkdir -p /tmp/_site
-          FRONTEND_DIR=$(find . -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \; | head -n 1)
-          if [ -n "$FRONTEND_DIR" ]; then
-            echo "Found frontend in $FRONTEND_DIR"
-            cd "$FRONTEND_DIR"
-            npm install
-            if [ -f "next.config.js" ] || [ -f "next.config.mjs" ] || [ -f "next.config.ts" ]; then
-              node -e "const fs=require('fs'); const f=['next.config.js','next.config.mjs','next.config.ts'].find(x=>fs.existsSync(x)); let c=fs.readFileSync(f,'utf8'); if(!c.includes('output:')){ c=c.replace(/const nextConfig\s*=\s*\{/, 'const nextConfig = { output: \"export\", images: { unoptimized: true }, '); fs.writeFileSync(f,c); }"
-            fi
-            npm run build
-            cd -
-            if [ -d "$FRONTEND_DIR/out" ]; then
-              cp -r "$FRONTEND_DIR/out/"* /tmp/_site/
-            elif [ -d "$FRONTEND_DIR/dist" ]; then
-              cp -r "$FRONTEND_DIR/dist/"* /tmp/_site/
-            elif [ -d "$FRONTEND_DIR/build" ]; then
-              cp -r "$FRONTEND_DIR/build/"* /tmp/_site/
-            else
-              cp -r ./* /tmp/_site/
-            fi
-          else
-            cp -r ./* /tmp/_site/
-          fi
-          mv /tmp/_site _site
+          cat << 'EOF' > frontend/next.config.mjs
+          /** @type {import('next').NextConfig} */
+          const nextConfig = {
+            output: 'export',
+            basePath: '/Smc-project',
+            images: { unoptimized: true },
+          };
+          export default nextConfig;
+          EOF
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
+          cat << 'EOF' > frontend/tsconfig.json
+          {
+            "compilerOptions": {
+              "lib": ["dom", "dom.iterable", "esnext"],
+              "allowJs": true,
+              "skipLibCheck": true,
+              "strict": false,
+              "noEmit": true,
+              "esModuleInterop": true,
+              "module": "esnext",
+              "moduleResolution": "bundler",
+              "resolveJsonModule": true,
+              "isolatedModules": true,
+              "jsx": "preserve",
+              "incremental": true,
+              "plugins": [{ "name": "next" }],
+              "paths": { "@/*": ["./src/*"] }
+            },
+            "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+            "exclude": ["node_modules"]
+          }
+          EOF
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '_site'
+          cat << 'EOF' > frontend/tailwind.config.js
+          /** @type {import('tailwindcss').Config} */
+          module.exports = {
+            content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
+            theme: { extend: {} },
+            plugins: [],
+          };
+          EOF
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          cat << 'EOF' > frontend/postcss.config.js
+          module.exports = {
+            plugins: { tailwindcss: {}, autoprefixer: {} },
+          };
+          EOF
+
+          cat << 'EOF' > frontend/src/app/globals.css
+          @tailwind base;
+          @tailwind components;
+          @tailwind utilities;
+          body { background-color: #090b10; color: #e5e7eb; }
+          EOF
+
+          cat << 'EOF' > frontend/src/app/layout.tsx
+          import type { Metadata } from 'next';
+          import './globals.css';
+
+          export const metadata: Metadata = {
+            title: 'XAUUSD Institutional SMC/ICT Terminal',
+            description: 'Ultra-Strict Top-Down XAUUSD Smart Money Concepts & ICT Trading Engine',
+          };
+
+          export default function RootLayout({ children }: { children: React.ReactNode }) {
+            return (
+              <html lang="en" className="dark">
+                <body className="min-h-screen bg-[#090b10] text-gray-100 antialiased">{children}</body>
+              </html>
+            );
+          }
+          EOF
+
+          cat << 'EOF' > frontend/src/app/page.tsx
+          'use client';
+
+          import React, { useState, useEffect } from 'react';
+          import {
+            ShieldCheck, Activity, TrendingUp, TrendingDown, AlertTriangle,
+            CheckCircle2, XCircle, Layers, Sliders, Play, BarChart3, Lock, Upload
+          } from 'lucide-react';
+
+          type Timeframe = '1M' | '3M' | '15M' | '1H' | '4H';
+
+          const SAMPLE_CANDLES = [
+            { t: '08:00', o: 2642.1, h: 2645.8, l: 2640.5, c: 2644.9 },
+            { t: '08:15', o: 2644.9, h: 2648.2, l: 2643.7, c: 2647.5 },
+            { t: '08:30', o: 2647.5, h: 2649.0, l: 2641.2, c: 2642.0 },
+            { t: '08:45', o: 2642.0, h: 2643.5, l: 2636.4, c: 2638.1 },
+            { t: '09:00', o: 2638.1, h: 2646.7, l: 2637.8, c: 2645.9 },
+            { t: '09:15', o: 2645.9, h: 2652.4, l: 2645.0, c: 2651.8 },
+            { t: '09:30', o: 2651.8, h: 2656.9, l: 2650.2, c: 2655.4 },
+            { t: '09:45', o: 2655.4, h: 2661.0, l: 2654.1, c: 2659.7 },
+          ];
+
+          export default function SmcTerminalPage() {
+            const [tf, setTf] = useState<Timeframe>('15M');
+            const [pipSize, setPipSize] = useState<'0.10' | '0.01'>('0.10');
+            const [livePrice, setLivePrice] = useState<number>(2659.70);
+            const [activeTab, setActiveTab] = useState<'terminal' | 'backtest' | 'vision'>('terminal');
+            const [evaluating, setEvaluating] = useState(false);
+            const [signalReady, setSignalReady] = useState(true);
+            const [apiUrl, setApiUrl] = useState('');
+
+            useEffect(() => {
+              const id = setInterval(() => {
+                setLivePrice((prev) => Number((prev + (Math.random() - 0.48) * 0.35).toFixed(2)));
+              }, 2000);
+              return () => clearInterval(id);
+            }, []);
+
+            const runEvaluation = () => {
+              setEvaluating(true);
+              setTimeout(() => {
+                setEvaluating(false);
+                setSignalReady(true);
+              }, 600);
+            };
+
+            return (
+              <div className="min-h-screen bg-[#090b10] text-gray-100 flex flex-col">
+                {/* Top Header */}
+                <header className="border-b border-gray-800 bg-[#111622] px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                      <ShieldCheck className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h1 className="font-bold text-white tracking-tight">XAUUSD SMC/ICT TERMINAL</h1>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          INSTITUTIONAL ENGINE
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-400">Top-Down Multi-Timeframe Liquidity & PD Array Engine (4H → 1H → 15M → 3M → 1M)</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <div className="text-[11px] text-gray-400">XAU/USD SPOT</div>
+                      <div className="text-lg font-mono font-bold text-amber-400">${livePrice.toFixed(2)}</div>
+                    </div>
+                    <div className="flex rounded-lg bg-[#090b10] p-1 border border-gray-800">
+                      {(['terminal', 'backtest', 'vision'] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => setActiveTab(tab)}
+                          className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition ${
+                            activeTab === tab ? 'bg-amber-500 text-black font-semibold' : 'text-gray-400 hover:text-white'
+                          }`}
+                        >
+                          {tab === 'terminal' ? 'Live Desk' : tab === 'backtest' ? 'Backtester' : 'Chart Vision'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </header>
+
+                {/* Macro & HTF Alignment Bar */}
+                <div className="border-b border-gray-800/80 bg-[#0d121d] px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                      <TrendingUp className="w-4 h-4" /> 4H Bias: BULLISH
+                    </span>
+                    <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                      <TrendingUp className="w-4 h-4" /> 1H Bias: BULLISH
+                    </span>
+                    <span className="flex items-center gap-1.5 text-amber-400">
+                      <Activity className="w-4 h-4" /> DXY Macro: BEARISH (Aligned)
+                    </span>
+                    <span className="flex items-center gap-1.5 text-emerald-400">
+                      <CheckCircle2 className="w-4 h-4" /> USD High-Impact News: CLEAR
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-400">Pip Size:</span>
+                    {(['0.10', '0.01'] as const).map((sz) => (
+                      <button
+                        key={sz}
+                        onClick={() => setPipSize(sz)}
+                        className={`px-2 py-0.5 rounded font-mono border ${
+                          pipSize === sz ? 'border-amber-500 bg-amber-500/20 text-amber-300' : 'border-gray-700 text-gray-400'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Main Workspace */}
