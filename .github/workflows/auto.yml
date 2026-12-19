@@ -1,36 +1,33 @@
-name: Auto Build and Run
+name: Auto Build and Deploy Site
 on:
   push:
-    paths:
-      - 'build_part*.py'
-      - '.github/workflows/auto.yml'
+    branches: [ main ]
   workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Build Project
+          python-version: '3.x'
+      - name: Run build scripts
         run: |
-          python -c "import glob; [open(f, 'w', encoding='utf-8').write(open(f, encoding='utf-8').read().replace('\u00a0', ' ')) for f in glob.glob('build_part*.py')]"
           python build_part1.py
           python build_part2.py
           python build_part3.py
-      - name: Check Docker Compose
-        run: |
-          COMPOSE_FILE=$(find . -name "*docker-compose*.yml" | head -n 1)
-          echo "Found: $COMPOSE_FILE"
-          if [ -n "$COMPOSE_FILE" ]; then docker compose -f "$COMPOSE_FILE" config; fi
-      - name: Save Generated Files to GitHub
-        run: |
-          git config user.name "GitHub Action"
-          git config user.email "action@github.com"
-          git add .
-          git commit -m "Generated full project files" || exit 0
-          git push
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
