@@ -14,20 +14,60 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Run build scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Clean hidden characters and run build scripts
         run: |
+          python -c "import glob; [open(f, 'w', encoding='utf-8').write(open(f, encoding='utf-8').read().replace('\u00a0', ' ')) for f in glob.glob('*.py')]"
           python build_part1.py
           python build_part2.py
           python build_part3.py
+
+      - name: Build Frontend for Web
+        run: |
+          FRONTEND_DIR=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \; | head -n 1)
+          if [ -n "$FRONTEND_DIR" ]; then
+            echo "Found frontend in $FRONTEND_DIR"
+            cd "$FRONTEND_DIR"
+            npm install
+            if [ -f "next.config.js" ] || [ -f "next.config.mjs" ] || [ -f "next.config.ts" ]; then
+              node -e "const fs=require('fs'); const f=['next.config.js','next.config.mjs','next.config.ts'].find(x=>fs.existsSync(x)); let c=fs.readFileSync(f,'utf8'); if(!c.includes('output:')){ c=c.replace(/const nextConfig\s*=\s*\{/, 'const nextConfig = { output: \"export\", images: { unoptimized: true }, '); fs.writeFileSync(f,c); }"
+            fi
+            npm run build
+            cd -
+            if [ -d "$FRONTEND_DIR/out" ]; then
+              mkdir -p _site
+              cp -r "$FRONTEND_DIR/out/"* _site/
+            elif [ -d "$FRONTEND_DIR/dist" ]; then
+              mkdir -p _site
+              cp -r "$FRONTEND_DIR/dist/"* _site/
+            elif [ -d "$FRONTEND_DIR/build" ]; then
+              mkdir -p _site
+              cp -r "$FRONTEND_DIR/build/"* _site/
+            else
+              mkdir -p _site
+              cp -r ./* _site/
+            fi
+          else
+            mkdir -p _site
+            cp -r ./* _site/
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
