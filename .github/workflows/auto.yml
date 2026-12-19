@@ -1,3 +1,5 @@
+
+        
 name: Auto Build and Run
 on: [push, workflow_dispatch]
 jobs:
@@ -9,11 +11,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run Build Scripts
+      - name: Clean Hidden Spaces and Run Build Scripts
         run: |
+          python -c "import glob; [open(f, 'w', encoding='utf-8').write(open(f, encoding='utf-8').read().replace('\u00a0', ' ')) for f in glob.glob('build_part*.py')]"
           python build_part1.py
           python build_part2.py
           python build_part3.py
       - name: Check Docker Compose
         run: docker compose -f docker-compose.prod.yml config
-        
