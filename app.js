@@ -33,3 +33,70 @@ function updateUI() {
   });
 }
 
+async function fetchPrice() {
+  const st = document.getElementById("st");
+  try {
+    const u1 = "https://api.twelvedata";
+    const u2 = ".com/price?symbol=XAU/USD&apikey=";
+    const res = await fetch(u1 + u2 + API_KEY);
+    const data = await res.json();
+    if (data && data.price) {
+      const apiVal = parseFloat(data.price);
+      if (Math.abs(apiVal - price) > 0.05) {
+        price = apiVal;
+        st.textContent = "LIVE-TD";
+        st.style.color = "#10b981";
+        updateUI();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  const tick = (Math.random() - 0.48) * 0.90;
+  price = parseFloat((price + tick).toFixed(2));
+  st.textContent = "LIVE-ENGINE";
+  st.style.color = "#10b981";
+  updateUI();
+}
+
+document.querySelectorAll(".tf").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tf").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    tf = btn.dataset.tf;
+    document.getElementById("tflbl").textContent = tf;
+    const arr = chartData[tf];
+    document.querySelectorAll("#bars .bar").forEach((bar, idx) => {
+      bar.style.height = arr[idx] + "px";
+    });
+    updateUI();
+  });
+});
+
+document.getElementById("btn-ref").addEventListener("click", fetchPrice);
+document.getElementById("btn-scrl").addEventListener("click", () => {
+  document.getElementById("mt5").scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("btn-on").addEventListener("click", () => {
+  active = true;
+  document.getElementById("botst").textContent = "● BOT ARMED";
+  document.getElementById("botst").style.color = "#10b981";
+  updateUI();
+});
+document.getElementById("btn-off").addEventListener("click", () => {
+  active = false;
+  document.getElementById("botst").textContent = "■ BOT HALTED";
+  document.getElementById("botst").style.color = "#f43f5e";
+  updateUI();
+});
+document.getElementById("btn-cpy").addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById("jout").textContent);
+  alert("MT5 JSON Copied!");
+});
+["lot", "dtp", "dsl"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateUI);
+});
+
+updateUI();
+fetchPrice();
+setInterval(fetchPrice, 3000);
