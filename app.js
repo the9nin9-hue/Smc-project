@@ -37,9 +37,8 @@ async function fetchPrice() {
   const st = document.getElementById("st");
   st.textContent = "SYNCING...";
   try {
-    const base = "https://twelvedata.com";
-    const query = "?symbol=XAU/USD&apikey=" + API_KEY;
-    const res = await fetch(base + query);
+    const endpoint = "https://api." + "https://twelvedata.com" + API_KEY;
+    const res = await fetch(endpoint);
     const data = await res.json();
     if (data && data.price) {
       price = parseFloat(data.price);
