@@ -1,7 +1,12 @@
-
-        
 name: Auto Build and Run
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths:
+      - 'build_part*.py'
+      - '.github/workflows/auto.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,11 +16,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Clean Hidden Spaces and Run Build Scripts
+      - name: Build Project
         run: |
           python -c "import glob; [open(f, 'w', encoding='utf-8').write(open(f, encoding='utf-8').read().replace('\u00a0', ' ')) for f in glob.glob('build_part*.py')]"
           python build_part1.py
           python build_part2.py
           python build_part3.py
       - name: Check Docker Compose
-        run: docker compose -f docker-compose.prod.yml config
+        run: |
+          COMPOSE_FILE=$(find . -name "docker-compose.prod.yml" | head -n 1)
+          echo "Found: $COMPOSE_FILE"
+          docker compose -f "$COMPOSE_FILE" config
+      - name: Save Generated Files to GitHub
+        run: |
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add .
+          git commit -m "Generated full project files" || exit 0
+          git push
+
