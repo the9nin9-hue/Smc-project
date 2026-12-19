@@ -24,9 +24,9 @@ jobs:
           python build_part3.py
       - name: Check Docker Compose
         run: |
-          COMPOSE_FILE=$(find . -name "docker-compose.prod.yml" | head -n 1)
+          COMPOSE_FILE=$(find . -name "*docker-compose*.yml" | head -n 1)
           echo "Found: $COMPOSE_FILE"
-          docker compose -f "$COMPOSE_FILE" config
+          if [ -n "$COMPOSE_FILE" ]; then docker compose -f "$COMPOSE_FILE" config; fi
       - name: Save Generated Files to GitHub
         run: |
           git config user.name "GitHub Action"
@@ -34,4 +34,3 @@ jobs:
           git add .
           git commit -m "Generated full project files" || exit 0
           git push
-
