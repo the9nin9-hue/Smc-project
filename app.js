@@ -4,11 +4,11 @@ let active = true;
 let tf = "15M";
 
 const chartData = {
-  "1M":,
-  "3M":,
-  "15M":,
-  "1H":,
-  "4H": [30, 42, 55, 68, 74, 82, 90, 100]
+  "1M": new Array(25, 45, 30, 60, 40, 75, 50, 85),
+  "3M": new Array(35, 25, 50, 30, 45, 65, 80, 90),
+  "15M": new Array(40, 28, 52, 35, 20, 60, 78, 95),
+  "1H": new Array(50, 65, 45, 70, 85, 60, 90, 100),
+  "4H": new Array(30, 42, 55, 68, 74, 82, 90, 100)
 };
 
 function updateUI() {
@@ -37,8 +37,9 @@ async function fetchPrice() {
   const st = document.getElementById("st");
   st.textContent = "SYNCING...";
   try {
-    const url = "https://twelvedata.com" + API_KEY;
-    const res = await fetch(url);
+    const base = "https://twelvedata.com";
+    const query = "?symbol=XAU/USD&apikey=" + API_KEY;
+    const res = await fetch(base + query);
     const data = await res.json();
     if (data && data.price) {
       price = parseFloat(data.price);
