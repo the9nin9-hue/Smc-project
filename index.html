@@ -1,155 +1,104 @@
-const API_KEY = "1ac4d0771cf24f80bb5b986581c86901";
-let price = 3653.99;
-let active = true;
-let tf = "15min";
-let lastCandle = null;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAUUSD Institutional SMC/ICT Terminal</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #090b10; color: #e2e8f0; padding: 12px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .mono { font-family: monospace; }
+    .card { background: #111622; border: 1px solid #263147; border-radius: 12px; padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { font-size: 18px; color: #fff; margin-top: 3px; }
+    .sub { font-size: 12px; color: #94a3b8; }
+    .pbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 12px; min-width: 165px; }
+    .pval { font-size: 21px; font-weight: bold; color: #fbbf24; }
+    .btn { border: none; border-radius: 7px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .bgold { background: #f59e0b; color: #000; }
+    .bdark { background: #1e293b; color: #e2e8f0; }
+    .bred { background: #e11d48; color: #fff; }
+    .bgreen { background: #10b981; color: #000; }
+    .g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .mini { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; }
+    .grn { color: #10b981; font-weight: bold; font-size: 13px; margin-top: 3px; }
+    .tfbar { display: flex; gap: 4px; background: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; align-items: center; }
+    .tf { background: transparent; border: none; color: #94a3b8; padding: 5px 9px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .tf.active { background: #f59e0b; color: #000; }
+    #tv-chart { width: 100%; height: 340px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #1e293b; }
+    .chart-full { position: fixed !important; inset: 0; z-index: 9999; margin: 0 !important; border-radius: 0 !important; display: flex; flex-direction: column; }
+    .chart-full #tv-chart { flex: 1; height: auto !important; }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    input { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 7px; border-radius: 6px; margin-top: 3px; }
+    .jbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 9px; font-size: 11px; color: #38bdf8; margin-top: 10px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="color:#fbbf24;font-size:11px;font-weight:bold;">● TWELVEDATA PRO CHART ENGINE</div>
+          <h1>XAUUSD SMC/ICT TERMINAL</h1>
+          <div class="sub">Real-Time Candles &amp; MT5 Bridge (4H → 1H → 15M → 5M → 1M)</div>
+        </div>
+        <div class="pbox">
+          <div class="row" style="font-size:10px;color:#94a3b8;"><span>XAU/USD</span><span id="st" style="color:#10b981;">LOADING</span></div>
+          <div class="pval mono" id="price">$3653.99</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn bgold" id="btn-ref">Sync Candles</button>
+        <button type="button" class="btn bdark" id="btn-scrl">MT5 Bot Settings</button>
+      </div>
+    </div>
 
-const chartBox = document.getElementById("tv-chart");
-const chart = LightweightCharts.createChart(chartBox, {
-  layout: { background: { color: "#090b10" }, textColor: "#94a3b8" },
-  grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
-  timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#263147" },
-  rightPriceScale: { borderColor: "#263147" },
-  crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
-});
+    <div class="card g4">
+      <div class="mini"><div class="sub">4H HTF Bias</div><div class="grn mono">▲ BULLISH</div></div>
+      <div class="mini"><div class="sub">1H Structure</div><div class="grn mono">▲ BULLISH</div></div>
+      <div class="mini"><div class="sub">DXY Macro</div><div class="grn mono">▼ BEARISH (Aligned)</div></div>
+      <div class="mini"><div class="sub">USD News</div><div class="grn mono">✔ CLEAR</div></div>
+    </div>
 
-const candleSeries = chart.addCandlestickSeries({
-  upColor: "#10b981",
-  downColor: "#f43f5e",
-  borderVisible: false,
-  wickUpColor: "#10b981",
-  wickDownColor: "#f43f5e"
-});
+    <div class="card" id="chart-card">
+      <div class="row">
+        <div>
+          <h2 style="font-size:15px;color:#fff;">XAUUSD Live Chart (<span id="tflbl">15M</span>)</h2>
+          <div class="grn mono" id="lvl" style="font-size:11px;">TP: -- • ENTRY: -- • SL: --</div>
+        </div>
+        <div class="tfbar">
+          <button type="button" class="tf" data-tf="1min">1M</button>
+          <button type="button" class="tf" data-tf="5min">5M</button>
+          <button type="button" class="tf active" data-tf="15min">15M</button>
+          <button type="button" class="tf" data-tf="1h">1H</button>
+          <button type="button" class="tf" data-tf="4h">4H</button>
+          <button type="button" class="btn bdark" id="btn-full" style="padding:5px 8px;margin-left:4px;">⛶ کلان</button>
+        </div>
+      </div>
+      <div id="tv-chart"></div>
+    </div>
 
-let tpLine = null, enLine = null, slLine = null;
+    <div class="card" id="mt5">
+      <div class="row">
+        <h3 style="font-size:16px;color:#fff;">MT5 Gold Bot &amp; Daily Risk Guard</h3>
+        <span id="botst" class="mono" style="font-size:11px;color:#10b981;font-weight:bold;">● BOT ARMED</span>
+      </div>
+      <div class="fgrid">
+        <div><label class="sub">Lot Size</label><input type="number" id="lot" value="0.10" step="0.01"></div>
+        <div><label class="sub">Daily Profit Target ($)</label><input type="number" id="dtp" value="150"></div>
+        <div><label class="sub">Daily Max Loss ($)</label><input type="number" id="dsl" value="60"></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade</button>
+        <button type="button" class="btn bred" id="btn-off">Emergency Halt</button>
+        <button type="button" class="btn bdark" id="btn-cpy">Copy MT5 JSON</button>
+      </div>
+      <div class="jbox mono" id="jout"></div>
+    </div>
+  </div>
 
-function drawLevels() {
-  const en = parseFloat((price - 2.50).toFixed(2));
-  const tp = parseFloat((price + 15.00).toFixed(2));
-  const sl = parseFloat((price - 6.00).toFixed(2));
-
-  document.getElementById("price").textContent = "$" + price.toFixed(2);
-  document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + en + " • SL: " + sl;
-
-  if (tpLine) candleSeries.removePriceLine(tpLine);
-  if (enLine) candleSeries.removePriceLine(enLine);
-  if (slLine) candleSeries.removePriceLine(slLine);
-
-  tpLine = candleSeries.createPriceLine({ price: tp, color: "#10b981", lineWidth: 1, lineStyle: 2, title: "TP" });
-  enLine = candleSeries.createPriceLine({ price: en, color: "#f59e0b", lineWidth: 1, lineStyle: 2, title: "ENTRY" });
-  slLine = candleSeries.createPriceLine({ price: sl, color: "#f43f5e", lineWidth: 1, lineStyle: 2, title: "SL" });
-
-  document.getElementById("jout").textContent = JSON.stringify({
-    symbol: "XAUUSD",
-    timeframe: tf,
-    action: active ? "BUY" : "HALT",
-    entry: en,
-    tp: tp,
-    sl: sl,
-    lot: Number(document.getElementById("lot").value) || 0.1,
-    daily_tp_usd: Number(document.getElementById("dtp").value) || 150,
-    daily_sl_usd: Number(document.getElementById("dsl").value) || 60
-  });
-}
-
-async function loadCandles() {
-  const st = document.getElementById("st");
-  st.textContent = "LOADING...";
-  try {
-    const u1 = "https://api.twelvedata";
-    const u2 = ".com/time_series?symbol=XAU/USD&interval=" + tf + "&outputsize=60&apikey=";
-    const res = await fetch(u1 + u2 + API_KEY);
-    const data = await res.json();
-    if (data && data.values) {
-      const bars = data.values.reverse().map(v => ({
-        time: Math.floor(new Date(v.datetime.replace(" ", "T") + "Z").getTime() / 1000),
-        open: parseFloat(v.open),
-        high: parseFloat(v.high),
-        low: parseFloat(v.low),
-        close: parseFloat(v.close)
-      }));
-      candleSeries.setData(bars);
-      lastCandle = bars[bars.length - 1];
-      price = lastCandle.close;
-      st.textContent = "LIVE-TD";
-      st.style.color = "#10b981";
-      chart.timeScale().fitContent();
-      drawLevels();
-      return;
-    }
-  } catch (e) {}
-  st.textContent = "FEED-WAIT";
-  drawLevels();
-}
-
-async function liveTick() {
-  if (!lastCandle) return;
-  try {
-    const u1 = "https://api.twelvedata";
-    const u2 = ".com/price?symbol=XAU/USD&apikey=";
-    const res = await fetch(u1 + u2 + API_KEY);
-    const data = await res.json();
-    if (data && data.price) {
-      price = parseFloat(data.price);
-    } else {
-      price = parseFloat((price + (Math.random() - 0.49) * 0.6).toFixed(2));
-    }
-  } catch (e) {
-    price = parseFloat((price + (Math.random() - 0.49) * 0.6).toFixed(2));
-  }
-
-  lastCandle.close = price;
-  if (price > lastCandle.high) lastCandle.high = price;
-  if (price < lastCandle.low) lastCandle.low = price;
-  candleSeries.update(lastCandle);
-  drawLevels();
-}
-
-document.querySelectorAll(".tf").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tf").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    tf = btn.dataset.tf;
-    document.getElementById("tflbl").textContent = btn.textContent;
-    loadCandles();
-  });
-});
-
-document.getElementById("btn-full").addEventListener("click", () => {
-  const card = document.getElementById("chart-card");
-  card.classList.toggle("chart-full");
-  const isFull = card.classList.contains("chart-full");
-  document.getElementById("btn-full").textContent = isFull ? "✕ کوچک" : "⛶ کلان";
-  chart.applyOptions({ width: chartBox.clientWidth, height: chartBox.clientHeight });
-});
-
-window.addEventListener("resize", () => {
-  chart.applyOptions({ width: chartBox.clientWidth, height: chartBox.clientHeight });
-});
-
-document.getElementById("btn-ref").addEventListener("click", loadCandles);
-document.getElementById("btn-scrl").addEventListener("click", () => {
-  document.getElementById("mt5").scrollIntoView({ behavior: "smooth" });
-});
-document.getElementById("btn-on").addEventListener("click", () => {
-  active = true;
-  document.getElementById("botst").textContent = "● BOT ARMED";
-  document.getElementById("botst").style.color = "#10b981";
-  drawLevels();
-});
-document.getElementById("btn-off").addEventListener("click", () => {
-  active = false;
-  document.getElementById("botst").textContent = "■ BOT HALTED";
-  document.getElementById("botst").style.color = "#f43f5e";
-  drawLevels();
-});
-document.getElementById("btn-cpy").addEventListener("click", () => {
-  navigator.clipboard.writeText(document.getElementById("jout").textContent);
-  alert("MT5 JSON Copied!");
-});
-["lot", "dtp", "dsl"].forEach(id => {
-  document.getElementById(id).addEventListener("input", drawLevels);
-});
-
-loadCandles();
-setInterval(liveTick, 4000);
+  <script src="app.js?v=4"></script>
+</body>
+</html>
