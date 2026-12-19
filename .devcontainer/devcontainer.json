@@ -1,8 +1,7 @@
 {
-  "name": "SMC Auto Run",
+  "name": "SMC Project Auto-Start",
   "image": "https://microsoft.com",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  },
-  "postStartCommand": "COMPOSE_FILE=$(find . -name '*docker-compose*.yml' | head -n 1) && docker compose -f \"$COMPOSE_FILE\" up --build -d"
+  "postCreateCommand": "python3 build_part1.py && python3 build_part2.py && python3 build_part3.py",
+  "postAttachCommand": "bash -c 'if [ -f docker-compose.yml ]; then docker-compose up -d; elif [ -d frontend ]; then cd frontend && npm install && npm run dev; fi'",
+  "forwardPorts": [3000, 8000]
 }
