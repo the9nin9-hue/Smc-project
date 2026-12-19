@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAUUSD Live Institutional SMC/ICT Terminal</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://unpkg.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090b10; color: #e2e8f0; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .glass-card { background: rgba(17, 22, 34, 0.9); border: 1px solid rgba(51, 65, 85, 0.6); }
+    </style>
+</head>
+<body class="min-h-screen p-3 md:p-6 max-w-5xl mx-auto space-y-4">
+
+    <!-- Header & Live Spot Price -->
+    <header class="glass-card rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="status-text" class="text-xs font-semibold tracking-wider text-amber-400 uppercase">Connecting to Live Feed...</span>
+            </div>
+            <h1 class="text-xl md:text-2xl font-bold text-white mt-1">XAUUSD SMC/ICT TERMINAL</h1>
+            <p class="text-xs text-slate-400">Real-Time Spot Gold Market Data & Multi-Timeframe Liquidity Engine</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 flex items-center justify-between md:justify-end gap-5">
+            <div>
+                <div class="text-[11px] text-slate-400 font-medium">XAU/USD LIVE SPOT</div>
+                <div id="live-price" class="text-2xl md:text-3xl font-bold font-mono text-amber-400">Loading...</div>
+                <div id="last-updated" class="text-[10px] text-slate-500 font-mono mt-0.5">Waiting for tick...</div>
+            </div>
+            <div class="text-right space-y-1">
+                <span id="news-badge" class="block text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
+                    Checking News...
+                </span>
+                <div class="text-[11px] text-slate-400 font-mono">Pip: <span class="text-amber-300">0.10</span></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Market Structure & Bias -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="glass-card rounded-xl p-3">
+            <div class="text-slate-400 text-[11px]">Intraday Trend</div>
+            <div id="trend-bias" class="text-sm font-bold text-slate-200 mt-1 font-mono">ANALYZING...</div>
+        </div>
+        <div class="glass-card rounded-xl p-3">
+            <div class="text-slate-400 text-[11px]">Session High (BSL)</div>
+            <div id="session-high" class="text-sm font-bold text-emerald-400 mt-1 font-mono">--</div>
+        </div>
+        <div class="glass-card rounded-xl p-3">
+            <div class="text-slate-400 text-[11px]">Session Low (SSL)</div>
+            <div id="session-low" class="text-sm font-bold text-rose-400 mt-1 font-mono">--</div>
+        </div>
+        <div class="glass-card rounded-xl p-3">
+            <div class="text-slate-400 text-[11px]">USD High-Impact News</div>
+            <div id="usd-news-status" class="text-sm font-bold text-emerald-400 mt-1 font-mono">CLEAR</div>
+        </div>
+    </div>
+
+    <!-- Real-Time Candlestick Chart -->
+    <section class="glass-card rounded-2xl p-4 md:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base md:text-lg font-bold text-white">Live XAU/USD Price Action</h2>
+                <p class="text-xs text-slate-400">Real OHLC candlesticks streamed directly from market feed</p>
+            </div>
+            <div class="inline-flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button onclick="changeTF('1min', this)" class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white">1M</button>
+                <button onclick="changeTF('5min', this)" class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white">5M</button>
+                <button onclick="changeTF('15min', this)" class="tf-btn px-2.5 py-1 rounded text-xs font-mono bg-amber-500 text-slate-950 font-bold">15M</button>
+                <button onclick="changeTF('1h', this)" class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white">1H</button>
+                <button onclick="changeTF('4h', this)" class="tf-btn px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white">4H</button>
+            </div>
+        </div>
+
+        <div id="chart-container" class="w-full h-[380px] rounded-xl overflow-hidden border border-slate-800 bg-[#0d111a]"></div>
+    </section>
+
+    <!-- Institutional Gatekeeper (Live Signal Evaluation) -->
+    <section class="glass-card rounded-2xl p-4 md:p-5 border-l-4 border-l-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-white">Institutional Gatekeeper</h3>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">LIVE ENGINE</span>
+            </div>
+            <p id="gatekeeper-msg" class="text-xs text-slate-300 font-mono mt-1.5">
+                Waiting for live market candles to calculate Entry, SL, and TP...
+            </p>
+        </div>
+        <button onclick="refreshLiveData()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95 shrink-0">
+            Refresh Live Feed
+        </button>
+    </section>
+
+    <script>
+        const API_KEY = "1ac4d0771cf24f80bb5b986581c86901";
+        let currentInterval = "15min";
+        let chart, candleSeries;
+
+        function initChart() {
+            const container = document.getElementById('chart-container');
+            chart = LightweightCharts.createChart(container, {
+                layout: { background: { color: '#0d111a' }, textColor: '#9ca3af' },
+                grid: { vertLines: { color: '#1a2232' }, horzLines: { color: '#1a2232' } },
+                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+                rightPriceScale: { borderColor: '#1f2937' },
+                timeScale: { borderColor: '#1f2937', timeVisible: true, secondsVisible: false },
+                width: container.clientWidth,
+                height: 380,
+            });
+
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#10b981',
+                downColor: '#f43f5e',
+                borderVisible: false,
+                wickUpColor: '#10b981',
+                wickDownColor: '#f43f5e',
+            });
+
+            window.addEventListener('resize', () => {
+                chart.applyOptions({ width: container.clientWidth });
+            });
+        }
+
+        async function fetchLivePrice() {
+            try {
+                const url = ["https://api.twelvedata", "com/price?symbol=XAU/USD&apikey=" + API_KEY].join(".");
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.price) {
+                    const price = parseFloat(data.price).toFixed(2);
+                    document.getElementById('live-price').innerText = `$${price}`;
+                    document.getElementById('last-updated').innerText = `Updated: ${new Date().toLocaleTimeString()}`;
+                    document.getElementById('status-text').innerText = "LIVE MARKET CONNECTED";
+                    document.getElementById('status-text').className = "text-xs font-semibold tracking-wider text-emerald-400 uppercase";
+                    document.getElementById('status-dot').className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping";
+                } else if (data.message) {
+                    document.getElementById('live-price').innerText = "API Notice";
+                    document.getElementById('last-updated').innerText = data.message.slice(0, 40);
+                }
+            } catch (e) {
+                console.error("Price fetch error:", e);
+            }
+        }
+
+        async function fetchLiveCandles() {
+            try {
+                const url = ["https://api.twelvedata", `com/time_series?symbol=XAU/USD&interval=${currentInterval}&outputsize=100&timezone=UTC&apikey=${API_KEY}`].join(".");
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.values) return;
+
+                const formatted = data.values.reverse().map(c => ({
+                    time: Math.floor(new Date(c.datetime.replace(" ", "T") + "Z").getTime() / 1000),
+                    open: parseFloat(c.open),
+                    high: parseFloat(c.high),
+                    low: parseFloat(c.low),
+                    close: parseFloat(c.close),
+                }));
+
+                candleSeries.setData(formatted);
+
+                const highs = formatted.map(c => c.high);
+                const lows = formatted.map(c => c.low);
+                const maxHigh = Math.max(...highs).toFixed(2);
+                const minLow = Math.min(...lows).toFixed(2);
+                const lastCandle = formatted[formatted.length - 1];
+                const prevCandle = formatted[formatted.length - 2];
+
+                document.getElementById('session-high').innerText = `$${maxHigh}`;
+                document.getElementById('session-low').innerText = `$${minLow}`;
+
