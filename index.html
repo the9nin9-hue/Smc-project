@@ -392,3 +392,49 @@
         }));
         markers.push({
           time: latestOB.time, position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#38bdf8", shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown", text: "OB"
+        });
+        document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
+      } else {
+        document.getElementById("ob-lbl").textContent = "None Nearby";
+      }
+
+      markers.sort((a, b) => a.time - b.time);
+      candleSeries.setMarkers(markers);
+    }
+
+    async function loadCandles(tf) {
+      document.getElementById("log").textContent = "Loading " + tf + " candles...";
+      try {
+        const baseApi = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
+        const url = baseApi + tf + "&outputsize=100&apikey=" + API_KEY;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.values) {
+          lastCandles = data.values.reverse().map(d => ({
+            time: Math.floor(new Date(d.datetime).getTime() / 1000),
+            open: parseFloat(d.open),
+            high: parseFloat(d.high),
+            low: parseFloat(d.low),
+            close: parseFloat(d.close)
+          }));
+          candleSeries.setData(lastCandles);
+          basePrice = lastCandles.at(-1).close;
+          updatePriceUI(basePrice);
+          drawMinimalSMC(lastCandles);
+          document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
+          return;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      document.getElementById("log").textContent = "Feed standby.";
+    }
+
+    function updatePriceUI(val) {
+      document.getElementById("price").textContent = "$" + val.toFixed(2);
+      document.getElementById("lvl").textContent = "TP: " + (val + 6.5).toFixed(2) + " • ENTRY: " + val.toFixed(2) + " • SL: " + (val - 3.2).toFixed(2);
+    }
+  </script>
+</body>
+</html>
