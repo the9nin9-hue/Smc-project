@@ -21,7 +21,7 @@
     .sub { font-size: 12px; color: #94a3b8; }
     .pbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 12px; min-width: 165px; }
     .pval { font-size: 21px; font-weight: bold; color: #fbbf24; }
-    .btn { border: none; border-radius: 7px; padding: 7px 11px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn { border: none; border-radius: 7px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
     .btn:active { transform: scale(0.97); }
     .bgold { background: #f59e0b; color: #000; }
     .bdark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
@@ -36,8 +36,8 @@
     #tv-chart { width: 100%; height: 350px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #1e293b; }
     .chart-full { position: fixed !important; inset: 0; z-index: 9999; margin: 0 !important; border-radius: 0 !important; display: flex; flex-direction: column; }
     .chart-full #tv-chart { flex: 1; height: auto !important; }
-    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
-    input, select { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 7px; border-radius: 6px; margin-top: 4px; font-family: monospace; }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
+    input, select { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 6px; margin-top: 4px; font-family: monospace; }
     .jbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 9px; font-size: 11px; color: #94a3b8; margin-top: 10px; }
     .color-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
     .c-pill { display: flex; align-items: center; gap: 4px; background: #090b10; border: 1px solid #1e293b; padding: 4px 8px; border-radius: 6px; font-size: 11px; }
@@ -51,7 +51,7 @@
         <div>
           <div style="color:#fbbf24;font-size:11px;font-weight:bold;">● TWELVEDATA PRO CHART ENGINE</div>
           <h1>XAUUSD SMC/ICT TERMINAL</h1>
-          <div class="sub">Clean Smart Money Zones & MT5 Automation</div>
+          <div class="sub">Smart Money Zones & Live MT5 Bridge</div>
         </div>
         <div class="pbox">
           <div class="row" style="font-size:10px;color:#94a3b8;">
@@ -64,14 +64,14 @@
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn bgold" id="btn-ref">Sync Candles</button>
         <button type="button" class="btn bdark" id="btn-smc">SMC Zones: ON</button>
-        <button type="button" class="btn bdark" id="btn-scr">MT5 Bot Settings</button>
+        <button type="button" class="btn bdark" id="btn-scr">MT5 Bridge</button>
       </div>
     </div>
 
     <div class="card g4">
       <div class="mini">
-        <div class="sub">4H HTF Bias</div>
-        <div class="grn mono" id="bias-4h">▲ BULLISH</div>
+        <div class="sub">Lot Mode</div>
+        <div class="grn mono" id="lot-status">AUTO-LOT (Smart)</div>
       </div>
       <div class="mini">
         <div class="sub">Active Order Block</div>
@@ -82,8 +82,8 @@
         <div class="grn mono" id="fvg-lbl">Scanning...</div>
       </div>
       <div class="mini">
-        <div class="sub">USD News</div>
-        <div class="grn mono">✔ CLEAR</div>
+        <div class="sub">MT5 Cloud Bridge</div>
+        <div class="grn mono" id="bridge-lbl">Ready</div>
       </div>
     </div>
 
@@ -105,15 +105,15 @@
 
       <div class="color-row">
         <div class="c-pill">
-          <span>Bull Candle:</span>
-          <input type="color" id="col-up" value="#10b981" />
+          <span>Bull:</span>
+          <input type="color" id="col-up" value="#3b82f6" />
         </div>
         <div class="c-pill">
-          <span>Bear Candle:</span>
-          <input type="color" id="col-dn" value="#ef4444" />
+          <span>Bear:</span>
+          <input type="color" id="col-dn" value="#e2e8f0" />
         </div>
-        <button type="button" class="btn bdark" id="btn-preset" style="font-size:11px;padding:4px 8px;">Blue / White Theme</button>
-        <button type="button" class="btn bdark" id="btn-reset-col" style="font-size:11px;padding:4px 8px;">Default Colors</button>
+        <button type="button" class="btn bdark" id="btn-preset" style="font-size:11px;padding:4px 8px;">Blue / White</button>
+        <button type="button" class="btn bdark" id="btn-reset-col" style="font-size:11px;padding:4px 8px;">Green / Red</button>
       </div>
 
       <div id="tv-chart"></div>
@@ -121,13 +121,26 @@
 
     <div class="card" id="mt5">
       <div class="row">
-        <h3 style="font-size:16px;color:#fff;">MT5 Gold Bot & Daily Risk Guard</h3>
-        <span id="botst" class="mono" style="font-size:11px;color:#10b981;font-weight:bold;">● BOT ARMED</span>
+        <h3 style="font-size:16px;color:#fff;">MT5 Cloud Bridge & Lot Selector</h3>
+        <span id="botst" class="mono" style="font-size:11px;color:#ef4444;font-weight:bold;">● BOT STOPPED</span>
       </div>
       <div class="fgrid">
         <div>
-          <label class="sub">Lot Size</label>
-          <input type="number" id="lot" value="0.10" step="0.01" />
+          <label class="sub">GitHub Token (ghp_...)</label>
+          <input type="password" id="gh-token" placeholder="Paste ghp_ token" />
+        </div>
+        <div>
+          <label class="sub">Lot Size Selection</label>
+          <select id="lot-select">
+            <option value="auto" selected>Auto-Lot (Smart Balance)</option>
+            <option value="0.01">0.01 Lot (Micro)</option>
+            <option value="0.02">0.02 Lot</option>
+            <option value="0.05">0.05 Lot</option>
+            <option value="0.10">0.10 Lot (Mini)</option>
+            <option value="0.20">0.20 Lot</option>
+            <option value="0.50">0.50 Lot</option>
+            <option value="1.00">1.00 Lot (Standard)</option>
+          </select>
         </div>
         <div>
           <label class="sub">Daily Profit Target ($)</label>
@@ -139,24 +152,29 @@
         </div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade</button>
-        <button type="button" class="btn bred" id="btn-off">Stop Bot</button>
+        <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade (MT5)</button>
+        <button type="button" class="btn bred" id="btn-off">Stop Bot (MT5)</button>
       </div>
-      <div class="jbox mono" id="log">System Ready. Minimal SMC/ICT Engine active...</div>
+      <div class="jbox mono" id="log">Choose Auto-Lot or any fixed Lot Size, paste token, and press Start.</div>
     </div>
   </div>
-
   <script>
     const API_KEY = "1ac4d0771cf24f80bb5b986581c86901";
+    const GH_OWNER = "the9nin9-hue";
+    const GH_REPO = "Smc-project";
+    const GH_FILE = "command.json";
+
     let currentTF = "15min";
     let basePrice = 3654.01;
-    let botRunning = false;
     let smcEnabled = true;
     let chart, candleSeries;
-    let smcLines = [];
-    let lastCandles = [];
+    let smcLines = new Array();
+    let lastCandles = new Array();
 
     function initApp() {
+      const savedToken = localStorage.getItem("gh_mt5_token");
+      if (savedToken) document.getElementById("gh-token").value = savedToken;
+
       const chartContainer = document.getElementById("tv-chart");
       chart = LightweightCharts.createChart(chartContainer, {
         layout: { background: { color: "#090b10" }, textColor: "#94a3b8" },
@@ -167,11 +185,16 @@
       });
 
       candleSeries = chart.addCandlestickSeries({
-        upColor: "#10b981",
-        downColor: "#ef4444",
+        upColor: "#3b82f6",
+        downColor: "#e2e8f0",
         borderVisible: false,
-        wickUpColor: "#10b981",
-        wickDownColor: "#ef4444"
+        wickUpColor: "#3b82f6",
+        wickDownColor: "#e2e8f0"
+      });
+
+      document.getElementById("lot-select").addEventListener("change", (e) => {
+        const val = e.target.value;
+        document.getElementById("lot-status").textContent = val === "auto" ? "AUTO-LOT (Smart)" : val + " Lot (Fixed)";
       });
 
       document.getElementById("col-up").addEventListener("input", (e) => applyCandleColors(e.target.value, document.getElementById("col-dn").value));
@@ -189,7 +212,7 @@
         applyCandleColors("#10b981", "#ef4444");
       });
 
-            document.getElementById("btn-smc").addEventListener("click", () => {
+      document.getElementById("btn-smc").addEventListener("click", () => {
         smcEnabled = !smcEnabled;
         document.getElementById("btn-smc").textContent = smcEnabled ? "SMC Zones: ON" : "SMC Zones: OFF";
         drawMinimalSMC(lastCandles);
@@ -214,22 +237,8 @@
         chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
       });
 
-      document.getElementById("btn-on").addEventListener("click", () => {
-        botRunning = true;
-        const lot = document.getElementById("lot").value;
-        const tp = document.getElementById("dtp").value;
-        const sl = document.getElementById("dsl").value;
-        document.getElementById("botst").textContent = "● AUTO-TRADING ACTIVE";
-        document.getElementById("botst").style.color = "#10b981";
-        document.getElementById("log").textContent = "Bot Armed | Lot: " + lot + " | Daily TP: $" + tp + " | Max SL: $" + sl;
-      });
-
-      document.getElementById("btn-off").addEventListener("click", () => {
-        botRunning = false;
-        document.getElementById("botst").textContent = "● BOT STOPPED";
-        document.getElementById("botst").style.color = "#ef4444";
-        document.getElementById("log").textContent = "Auto-Trade halted manually.";
-      });
+      document.getElementById("btn-on").addEventListener("click", () => sendCommandToMT5(true));
+      document.getElementById("btn-off").addEventListener("click", () => sendCommandToMT5(false));
 
       window.addEventListener("resize", () => {
         chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
@@ -238,13 +247,68 @@
       loadCandles(currentTF);
     }
 
+    async function sendCommandToMT5(isActive) {
+      const token = document.getElementById("gh-token").value.trim();
+      if (!token) {
+        alert("Please paste your GitHub Token (ghp_...) first!");
+        return;
+      }
+      localStorage.setItem("gh_mt5_token", token);
+
+      const lotChoice = document.getElementById("lot-select").value;
+      const isAutoLot = (lotChoice === "auto");
+      const fixedLot = isAutoLot ? 0.01 : parseFloat(lotChoice);
+      const dtp = Number(document.getElementById("dtp").value) || 150;
+      const dsl = Number(document.getElementById("dsl").value) || 60;
+      document.getElementById("log").textContent = "Sending command to MT5 Cloud Bridge...";
+
+      try {
+        const apiBase = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE;
+        const getRes = await fetch(apiBase, {
+          headers: { "Authorization": "token " + token, "Accept": "application/vnd.github.v3+json" }
+        });
+        const fileData = await getRes.json();
+
+        const payload = JSON.stringify({
+          bot_active: isActive,
+          auto_lot: isAutoLot,
+          lot: fixedLot,
+          daily_tp: dtp,
+          daily_sl: dsl
+        }, null, 2);
+
+        const putRes = await fetch(apiBase, {
+          method: "PUT",
+          headers: {
+            "Authorization": "token " + token,
+            "Accept": "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: isActive ? "Start MT5 Bot" : "Stop MT5 Bot",
+            content: btoa(payload),
+            sha: fileData.sha
+          })
+        });
+
+        if (putRes.ok) {
+          document.getElementById("botst").textContent = isActive ? "● MT5 AUTO-TRADING ON" : "● MT5 BOT STOPPED";
+          document.getElementById("botst").style.color = isActive ? "#10b981" : "#ef4444";
+          document.getElementById("bridge-lbl").textContent = isActive ? "ACTIVE (Synced)" : "STOPPED (Synced)";
+          const lotTxt = isAutoLot ? "Auto-Lot" : fixedLot + " Lot";
+          document.getElementById("log").textContent = isActive
+            ? "Synced with MT5! Mode: " + lotTxt + " | Daily TP: $" + dtp + " | Max Loss: $" + dsl
+            : "Synced with MT5! Bot stopped remotely.";
+        } else {
+          document.getElementById("log").textContent = "Sync Error: Check your GitHub Token permissions.";
+        }
+      } catch (err) {
+        document.getElementById("log").textContent = "Network error while contacting GitHub Bridge.";
+      }
+    }
+
     function applyCandleColors(up, dn) {
-      candleSeries.applyOptions({
-        upColor: up,
-        downColor: dn,
-        wickUpColor: up,
-        wickDownColor: dn
-      });
+      candleSeries.applyOptions({ upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn });
     }
 
     function clearSMCLines() {
@@ -276,34 +340,23 @@
         if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.4) {
           latestFVG = { type: "BEAR FVG", top: c1.low, bottom: c3.high, time: c2.time };
         }
-
         if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.2) {
           latestOB = { type: "BULL OB", price: c2.low, time: c2.time };
         }
         if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.2) {
           latestOB = { type: "BEAR OB", price: c2.high, time: c2.time };
         }
-
         if (latestFVG && latestOB) break;
       }
 
       if (latestFVG) {
         const midFVG = +((latestFVG.top + latestFVG.bottom) / 2).toFixed(2);
-        const l1 = candleSeries.createPriceLine({
-          price: midFVG,
-          color: "#fbbf24",
-          lineWidth: 1,
-          lineStyle: 2,
-          axisLabelVisible: true,
-          title: latestFVG.type
-        });
-        smcLines.push(l1);
+        smcLines.push(candleSeries.createPriceLine({
+          price: midFVG, color: "#fbbf24", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: latestFVG.type
+        }));
         markers.push({
-          time: latestFVG.time,
-          position: latestFVG.type.includes("BULL") ? "belowBar" : "aboveBar",
-          color: "#fbbf24",
-          shape: "circle",
-          text: "FVG"
+          time: latestFVG.time, position: latestFVG.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#fbbf24", shape: "circle", text: "FVG"
         });
         document.getElementById("fvg-lbl").textContent = latestFVG.type + " @ " + midFVG;
       } else {
@@ -311,21 +364,12 @@
       }
 
       if (latestOB) {
-        const l2 = candleSeries.createPriceLine({
-          price: latestOB.price,
-          color: "#38bdf8",
-          lineWidth: 1,
-          lineStyle: 1,
-          axisLabelVisible: true,
-          title: latestOB.type
-        });
-        smcLines.push(l2);
+        smcLines.push(candleSeries.createPriceLine({
+          price: latestOB.price, color: "#38bdf8", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: latestOB.type
+        }));
         markers.push({
-          time: latestOB.time,
-          position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
-          color: "#38bdf8",
-          shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown",
-          text: "OB"
+          time: latestOB.time, position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#38bdf8", shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown", text: "OB"
         });
         document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
       } else {
@@ -361,7 +405,7 @@
       } catch (e) {
         console.error(e);
       }
-      document.getElementById("log").textContent = "Feed standby (Weekend/Offline).";
+      document.getElementById("log").textContent = "Feed standby.";
     }
 
     function updatePriceUI(val) {
