@@ -130,9 +130,10 @@
           <input type="password" id="gh-token" placeholder="Paste ghp_ token" />
         </div>
         <div>
-          <label class="sub">Lot Size Selection</label>
+          <label class="sub">Lot Size Mode</label>
           <select id="lot-select">
             <option value="auto" selected>Auto-Lot (Smart Balance)</option>
+            <option value="custom">Custom Lot (Manual Input)</option>
             <option value="0.01">0.01 Lot (Micro)</option>
             <option value="0.02">0.02 Lot</option>
             <option value="0.05">0.05 Lot</option>
@@ -141,6 +142,7 @@
             <option value="0.50">0.50 Lot</option>
             <option value="1.00">1.00 Lot (Standard)</option>
           </select>
+          <input type="number" id="custom-lot" value="0.03" step="0.01" min="0.01" style="display:none;margin-top:6px;border-color:#f59e0b;" placeholder="Enter custom lot" />
         </div>
         <div>
           <label class="sub">Daily Profit Target ($)</label>
@@ -155,7 +157,7 @@
         <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade (MT5)</button>
         <button type="button" class="btn bred" id="btn-off">Stop Bot (MT5)</button>
       </div>
-      <div class="jbox mono" id="log">Choose Auto-Lot or any fixed Lot Size, paste token, and press Start.</div>
+      <div class="jbox mono" id="log">Choose Auto-Lot, Preset, or Custom Lot, paste token, and press Start.</div>
     </div>
   </div>
   <script>
@@ -192,9 +194,24 @@
         wickDownColor: "#e2e8f0"
       });
 
-      document.getElementById("lot-select").addEventListener("change", (e) => {
+      const lotSelect = document.getElementById("lot-select");
+      const customLotInput = document.getElementById("custom-lot");
+
+      lotSelect.addEventListener("change", (e) => {
         const val = e.target.value;
-        document.getElementById("lot-status").textContent = val === "auto" ? "AUTO-LOT (Smart)" : val + " Lot (Fixed)";
+        if (val === "custom") {
+          customLotInput.style.display = "block";
+          document.getElementById("lot-status").textContent = customLotInput.value + " Lot (Custom)";
+        } else {
+          customLotInput.style.display = "none";
+          document.getElementById("lot-status").textContent = val === "auto" ? "AUTO-LOT (Smart)" : val + " Lot (Preset)";
+        }
+      });
+
+      customLotInput.addEventListener("input", (e) => {
+        if (lotSelect.value === "custom") {
+          document.getElementById("lot-status").textContent = (e.target.value || "0.01") + " Lot (Custom)";
+        }
       });
 
       document.getElementById("col-up").addEventListener("input", (e) => applyCandleColors(e.target.value, document.getElementById("col-dn").value));
@@ -257,7 +274,13 @@
 
       const lotChoice = document.getElementById("lot-select").value;
       const isAutoLot = (lotChoice === "auto");
-      const fixedLot = isAutoLot ? 0.01 : parseFloat(lotChoice);
+      let fixedLot = 0.01;
+      if (lotChoice === "custom") {
+        fixedLot = Math.max(0.01, parseFloat(document.getElementById("custom-lot").value) || 0.01);
+      } else if (!isAutoLot) {
+        fixedLot = parseFloat(lotChoice);
+      }
+
       const dtp = Number(document.getElementById("dtp").value) || 150;
       const dsl = Number(document.getElementById("dsl").value) || 60;
       document.getElementById("log").textContent = "Sending command to MT5 Cloud Bridge...";
@@ -369,49 +392,3 @@
         }));
         markers.push({
           time: latestOB.time, position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
-          color: "#38bdf8", shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown", text: "OB"
-        });
-        document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
-      } else {
-        document.getElementById("ob-lbl").textContent = "None Nearby";
-      }
-
-      markers.sort((a, b) => a.time - b.time);
-      candleSeries.setMarkers(markers);
-    }
-
-    async function loadCandles(tf) {
-      document.getElementById("log").textContent = "Loading " + tf + " candles...";
-      try {
-        const baseApi = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
-        const url = baseApi + tf + "&outputsize=100&apikey=" + API_KEY;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.values) {
-          lastCandles = data.values.reverse().map(d => ({
-            time: Math.floor(new Date(d.datetime).getTime() / 1000),
-            open: parseFloat(d.open),
-            high: parseFloat(d.high),
-            low: parseFloat(d.low),
-            close: parseFloat(d.close)
-          }));
-          candleSeries.setData(lastCandles);
-          basePrice = lastCandles.at(-1).close;
-          updatePriceUI(basePrice);
-          drawMinimalSMC(lastCandles);
-          document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
-          return;
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      document.getElementById("log").textContent = "Feed standby.";
-    }
-
-    function updatePriceUI(val) {
-      document.getElementById("price").textContent = "$" + val.toFixed(2);
-      document.getElementById("lvl").textContent = "TP: " + (val + 6.5).toFixed(2) + " • ENTRY: " + val.toFixed(2) + " • SL: " + (val - 3.2).toFixed(2);
-    }
-  </script>
-</body>
-</html>
