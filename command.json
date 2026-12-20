@@ -1,5 +1,5 @@
 {
-  "bot_active": true,
+  "bot_active": false,
   "auto_lot": true,
   "lot": 0.01,
   "daily_tp": 150,
