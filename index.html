@@ -5,41 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>XAUUSD Institutional SMC/ICT Terminal</title>
   <script>
-    const libScript = document.createElement('script');
-    libScript.src = atob("aHR0cHM6Ly91bnBrZy5jb20vbGlnaHR3ZWlnaHQtY2hhcnRzQDQuMS4xL2Rpc3QvbGlnaHR3ZWlnaHQtY2hhcnRzLnN0YW5kYWxvbmUucHJvZHVjdGlvbi5qcw==");
-    libScript.onload = () => initApp();
-    document.head.appendChild(libScript);
+    const lib = document.createElement("script");
+    lib.src = atob("aHR0cHM6Ly91bnBrZy5jb20vbGlnaHR3ZWlnaHQtY2hhcnRzQDQuMS4zL2Rpc3QvbGlnaHR3ZWlnaHQtY2hhcnRzLnN0YW5kYWxvbmUucHJvZHVjdGlvbi5qcw==");
+    lib.onload = () => initApp();
+    lib.onerror = () => {
+      document.getElementById("log").textContent = "Chart library blocked by network. Try VPN or another connection.";
+    };
+    document.head.appendChild(lib);
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: sans-serif; background: #090b10; color: #e2e8f0; padding: 12px; }
     .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .mono { font-family: monospace; }
-    .card { background: #111622; border: 1px solid #263147; border-radius: 12px; padding: 14px; }
+    .card { background: #111827; border: 1px solid #263147; border-radius: 12px; padding: 14px; }
     .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     h1 { font-size: 18px; color: #fff; margin-top: 3px; }
     .sub { font-size: 12px; color: #94a3b8; }
     .pbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 12px; min-width: 165px; }
     .pval { font-size: 21px; font-weight: bold; color: #fbbf24; }
-    .btn { border: none; border-radius: 7px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn { border: none; border-radius: 7px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.1s; }
     .btn:active { transform: scale(0.97); }
     .bgold { background: #f59e0b; color: #000; }
     .bdark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
     .bred { background: #ef4444; color: #fff; }
     .bgreen { background: #10b981; color: #000; }
     .g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    .mini { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; }
+    .mini { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
     .grn { color: #10b981; font-weight: bold; font-size: 13px; margin-top: 3px; }
-    .tfbar { display: flex; flex-wrap: wrap; gap: 4px; background: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; align-items: center; }
-    .tf { background: transparent; border: none; color: #94a3b8; padding: 5px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .tfbar { display: flex; flex-wrap: wrap; gap: 4px; background: #090b10; padding: 4px; border-radius: 8px; border: 1px solid #1e293b; }
+    .tf { background: transparent; border: none; color: #94a3b8; padding: 5px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .tf.active { background: #f59e0b; color: #000; }
     #tv-chart { width: 100%; height: 350px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #1e293b; }
     .chart-full { position: fixed !important; inset: 0; z-index: 9999; margin: 0 !important; border-radius: 0 !important; display: flex; flex-direction: column; }
     .chart-full #tv-chart { flex: 1; height: auto !important; }
     .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
-    input, select { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 6px; margin-top: 4px; font-family: monospace; }
-    .jbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 9px; font-size: 11px; color: #94a3b8; margin-top: 10px; }
-    .color-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    input, select { width: 100%; background: #090b10; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 7px; margin-top: 4px; font-size: 12px; }
+    .lbox { background: #090b10; border: 1px solid #1e293b; border-radius: 8px; padding: 9px; font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.5; }
+    .color-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
     .c-pill { display: flex; align-items: center; gap: 4px; background: #090b10; border: 1px solid #1e293b; padding: 4px 8px; border-radius: 6px; font-size: 11px; }
     input[type="color"] { width: 22px; height: 22px; padding: 0; border: none; background: none; margin: 0; cursor: pointer; }
   </style>
@@ -49,7 +52,7 @@
     <div class="card">
       <div class="row">
         <div>
-          <div style="color:#fbbf24;font-size:11px;font-weight:bold;">● TWELVEDATA PRO CHART ENGINE</div>
+          <div style="color:#fbbf24;font-size:11px;font-weight:bold;">⚡ TWELVEDATA PRO CHART ENGINE</div>
           <h1>XAUUSD SMC/ICT TERMINAL</h1>
           <div class="sub">Smart Money Zones & Live MT5 Bridge</div>
         </div>
@@ -58,7 +61,7 @@
             <span>XAU/USD</span>
             <span id="st" style="color:#10b981;">● LIVE</span>
           </div>
-          <div class="pval mono" id="price">$3654.01</div>
+          <div class="pval mono" id="price">Loading...</div>
         </div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -142,7 +145,7 @@
             <option value="0.50">0.50 Lot</option>
             <option value="1.00">1.00 Lot (Standard)</option>
           </select>
-          <input type="number" id="custom-lot" value="0.03" step="0.01" min="0.01" style="display:none;margin-top:6px;border-color:#f59e0b;" placeholder="Enter custom lot" />
+          <input type="number" id="custom-lot" value="0.03" step="0.01" min="0.01" style="display:none;margin-top:6px;" />
         </div>
         <div>
           <label class="sub">Daily Profit Target ($)</label>
@@ -157,387 +160,394 @@
         <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade (MT5)</button>
         <button type="button" class="btn bred" id="btn-off">Stop Bot (MT5)</button>
       </div>
-      <div class="jbox mono" id="log">Choose Auto-Lot, Preset, or Custom Lot, paste token, and press Start.</div>
+      <div class="lbox mono" id="log">Choose Auto-Lot, Preset, or Custom Lot, paste token, and press Start.</div>
     </div>
   </div>
+
   <script>
-  const API_KEY = "1ac4d0771cf24f80bb5b986581c86001";
-  const GH_OWNER = "the9nin9-hue";
-  const GH_REPO = "Smc-project";
-  const GH_FILE = "command.json";
+    const API_KEY = "1ac4d0771cf24f80bb5b986581c86001";
+    const GH_OWNER = "the9nin9-hue";
+    const GH_REPO = "Smc-project";
+    const GH_FILE = "command.json";
 
-  let currentTF = "15min";
-  let basePrice = 3654.01;
-  let smcEnabled = true;
-  let chart, candleSeries;
-  let smcLines = new Array();
-  let lastCandles = new Array();
-  let isBotActive = false;
-  let lastSentSignalKey = "";
+    let currentTF = "15min";
+    let basePrice = 0;
+    let smcEnabled = true;
+    let chart, candleSeries;
+    let smcLines = [];
+    let lastCandles = [];
+    let isBotActive = false;
+    let lastSentSignalKey = "";
+    function initApp() {
+      const savedToken = localStorage.getItem("gh_mt5_token");
+      if (savedToken) document.getElementById("gh-token").value = savedToken;
 
-  function initApp() {
-    const savedToken = localStorage.getItem("gh_mt5_token");
-    if (savedToken) document.getElementById("gh-token").value = savedToken;
-
-    const savedState = localStorage.getItem("mt5_bot_active");
-    if (savedState === "true") {
-      isBotActive = true;
-      updateBotUI(true);
-    }
-
-    const chartContainer = document.getElementById("tv-chart");
-    chart = LightweightCharts.createChart(chartContainer, {
-      layout: { background: { color: "#090d16" }, textColor: "#94a3b8" },
-      grid: { vertLines: { color: "#151c2c" }, horzLines: { color: "#151c2c" } },
-      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-      timeScale: { borderColor: "#1e293b", timeVisible: true },
-      rightPriceScale: { borderColor: "#1e293b" }
-    });
-
-    candleSeries = chart.addCandlestickSeries({
-      upColor: "#3b82f6",
-      downColor: "#e2e8f0",
-      borderVisible: false,
-      wickUpColor: "#3b82f6",
-      wickDownColor: "#e2e8f0"
-    });
-
-    const lotSelect = document.getElementById("lot-select");
-    const customLotInput = document.getElementById("custom-lot");
-
-    lotSelect.addEventListener("change", (e) => {
-      const val = e.target.value;
-      if (val === "custom") {
-        customLotInput.style.display = "block";
-        document.getElementById("lot-status").textContent = customLotInput.value + " Lot (Custom)";
-      } else {
-        customLotInput.style.display = "none";
-        document.getElementById("lot-status").textContent = val === "auto" ? "AUTO-LOT (Smart)" : val + " Lot (Preset)";
-      }
-    });
-
-    customLotInput.addEventListener("input", (e) => {
-      if (lotSelect.value === "custom") {
-        document.getElementById("lot-status").textContent = (e.target.value || "0.01") + " Lot (Custom)";
-      }
-    });
-
-    document.getElementById("col-up").addEventListener("input", (e) => applyCandleColors(e.target.value, document.getElementById("col-dn").value));
-    document.getElementById("col-dn").addEventListener("input", (e) => applyCandleColors(document.getElementById("col-up").value, e.target.value));
-
-    document.getElementById("btn-preset").addEventListener("click", () => {
-      document.getElementById("col-up").value = "#3b82f6";
-      document.getElementById("col-dn").value = "#e2e8f0";
-      applyCandleColors("#3b82f6", "#e2e8f0");
-    });
-
-    document.getElementById("btn-reset-col").addEventListener("click", () => {
-      document.getElementById("col-up").value = "#10b981";
-      document.getElementById("col-dn").value = "#ef4444";
-      applyCandleColors("#10b981", "#ef4444");
-    });
-
-    document.getElementById("btn-smc").addEventListener("click", () => {
-      smcEnabled = !smcEnabled;
-      document.getElementById("btn-smc").textContent = smcEnabled ? "SMC Zones: ON" : "SMC Zones: OFF";
-      drawMinimalSMC(lastCandles);
-    });
-
-    document.querySelectorAll(".tf").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tf").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTF = btn.dataset.tf;
-        document.getElementById("tfLbl").textContent = btn.textContent;
-        loadCandles(currentTF);
-      });
-    });
-
-    document.getElementById("btn-ref").addEventListener("click", () => loadCandles(currentTF));
-    document.getElementById("btn-scr").addEventListener("click", () => document.getElementById("mt5").scrollIntoView({ behavior: "smooth" }));
-
-    document.getElementById("btn-full").addEventListener("click", () => {
-      const card = document.getElementById("chart-card");
-      card.classList.toggle("chart-full");
-      chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
-    });
-
-    document.getElementById("btn-on").addEventListener("click", () => sendCommandToMT5(true, null));
-    document.getElementById("btn-off").addEventListener("click", () => sendCommandToMT5(false, null));
-
-    window.addEventListener("resize", () => {
-      chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
-    });
-
-    loadCandles(currentTF);
-    // Auto refresh live market data & check SMC signals every 15 seconds
-    // Auto refresh SMC history every 60 seconds + Start Real-Time Live Stream
-setInterval(() => loadCandles(currentTF), 60000);
-startLiveGoldStream();
-
-  function updateBotUI(active) {
-    document.getElementById("botst").textContent = active ? "MT5 AUTO-TRADING ON" : "BOT STOPPED";
-    document.getElementById("botst").style.color = active ? "#10b981" : "#ef4444";
-    document.getElementById("bridge-lbl").textContent = active ? "ACTIVE (Synced)" : "STOPPED (Synced)";
-  }
-
-  async function sendCommandToMT5(isActive, tradeSignal) {
-    const token = document.getElementById("gh-token").value.trim();
-    if (!token) {
-      alert("Please paste your GitHub Token (ghp_...) first!");
-      return;
-    }
-    localStorage.setItem("gh_mt5_token", token);
-    localStorage.setItem("mt5_bot_active", isActive ? "true" : "false");
-    isBotActive = isActive;
-
-    const lotChoice = document.getElementById("lot-select").value;
-    const isAutoLot = (lotChoice === "auto");
-    let fixedLot = 0.01;
-    if (lotChoice === "custom") {
-      fixedLot = Math.max(0.01, parseFloat(document.getElementById("custom-lot").value) || 0.01);
-    } else if (!isAutoLot) {
-      fixedLot = parseFloat(lotChoice);
-    }
-
-    const dtp = Number(document.getElementById("dtp").value) || 150;
-    const dsl = Number(document.getElementById("dsl").value) || 60;
-    document.getElementById("log").textContent = tradeSignal 
-      ? "Sending " + tradeSignal.signal + " Signal to MT5..." 
-      : "Sending command to MT5 Cloud Bridge...";
-
-    try {
-      const apiBase = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=") + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE;
-      const getRes = await fetch(apiBase, {
-        headers: { "Authorization": "token " + token, "Accept": "application/vnd.github.v3+json" }
-      });
-      const fileData = await getRes.json();
-
-      const payloadObj = {
-        bot_active: isActive,
-        auto_lot: isAutoLot,
-        lot: fixedLot,
-        daily_tp: dtp,
-        daily_sl: dsl
-      };
-
-      if (tradeSignal) {
-        payloadObj.signal = tradeSignal.signal;
-        payloadObj.signal_id = tradeSignal.signal_id;
-        payloadObj.entry = tradeSignal.entry;
-        payloadObj.sl = tradeSignal.sl;
-        payloadObj.tp = tradeSignal.tp;
+      const savedState = localStorage.getItem("mt5_bot_active");
+      if (savedState === "true") {
+        isBotActive = true;
+        updateBotUI(true);
       }
 
-      const payload = JSON.stringify(payloadObj, null, 2);
-
-      const putRes = await fetch(apiBase, {
-        method: "PUT",
-        headers: {
-          "Authorization": "token " + token,
-          "Accept": "application/vnd.github.v3+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: tradeSignal ? ("Signal: " + tradeSignal.signal) : (isActive ? "Start MT5 Bot" : "Stop MT5 Bot"),
-          content: btoa(payload),
-          sha: fileData.sha
-        })
+      const chartContainer = document.getElementById("tv-chart");
+      chart = LightweightCharts.createChart(chartContainer, {
+        layout: { background: { color: "#090d16" }, textColor: "#94a3b8" },
+        grid: { vertLines: { color: "#151c2c" }, horzLines: { color: "#151c2c" } },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        timeScale: { borderColor: "#1e293b", timeVisible: true },
+        rightPriceScale: { borderColor: "#1e293b" }
       });
 
-      if (putRes.ok) {
-        updateBotUI(isActive);
-        const lotTxt = isAutoLot ? "Auto-Lot" : fixedLot + " Lot";
-        document.getElementById("log").textContent = tradeSignal
-          ? "SIGNAL SENT: " + tradeSignal.signal + " @ " + tradeSignal.entry + " | TP: " + tradeSignal.tp + " | SL: " + tradeSignal.sl
-          : (isActive ? "Synced with MT5! Mode: " + lotTxt + " | Auto-Scanning SMC Zones..." : "MT5 Bot stopped remotely.");
-      } else {
-        document.getElementById("log").textContent = "Sync Error: Check your GitHub Token permissions.";
-      }
-    } catch (err) {
-      document.getElementById("log").textContent = "Network error while contacting GitHub Bridge.";
-    }
-  }
-
-  function applyCandleColors(up, dn) {
-    candleSeries.applyOptions({ upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn });
-  }
-
-  function clearSMCLines() {
-    smcLines.forEach(line => candleSeries.removePriceLine(line));
-    smcLines = new Array();
-    candleSeries.setMarkers(new Array());
-  }
-
-  function drawMinimalSMC(candles) {
-    clearSMCLines();
-    if (!smcEnabled || candles.length < 10) {
-      document.getElementById("ob-lbl").textContent = "Hidden";
-      document.getElementById("fvg-lbl").textContent = "Hidden";
-      return;
-    }
-
-    let latestFVG = null;
-    let latestOB = null;
-    let markers = new Array();
-
-    for (let i = candles.length - 3; i >= Math.max(2, candles.length - 45); i--) {
-      const c1 = candles.at(i - 2);
-      const c2 = candles.at(i - 1);
-      const c3 = candles.at(i);
-
-      if (!latestFVG && c3.low > c1.high && (c3.low - c1.high) > 0.4) {
-        latestFVG = { type: "BULL FVG", top: c3.low, bottom: c1.high, time: c2.time };
-      }
-      if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.4) {
-        latestFVG = { type: "BEAR FVG", top: c1.low, bottom: c3.high, time: c2.time };
-      }
-      if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.2) {
-        latestOB = { type: "BULL OB", price: c2.low, time: c2.time };
-      }
-      if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.2) {
-        latestOB = { type: "BEAR OB", price: c2.high, time: c2.time };
-      }
-      if (latestFVG && latestOB) break;
-    }
-
-    let midFVG = null;
-    if (latestFVG) {
-      midFVG = Number(((latestFVG.top + latestFVG.bottom) / 2).toFixed(2));
-      smcLines.push(candleSeries.createPriceLine({
-        price: midFVG, color: "#fbbf24", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: latestFVG.type
-      }));
-      markers.push({
-              time: latestFVG.time, position: latestFVG.type.includes("BULL") ? "belowBar" : "aboveBar",
-        color: "#fbbf24", shape: "circle", text: "FVG"
+      candleSeries = chart.addCandlestickSeries({
+        upColor: "#3b82f6",
+        downColor: "#e2e8f0",
+        borderVisible: false,
+        wickUpColor: "#3b82f6",
+        wickDownColor: "#e2e8f0"
       });
-      document.getElementById("fvg-lbl").textContent = latestFVG.type + " @ " + midFVG;
-    } else {
-      document.getElementById("fvg-lbl").textContent = "None Nearby";
-    }
 
-    if (latestOB) {
-      smcLines.push(candleSeries.createPriceLine({
-        price: latestOB.price, color: "#38bdf8", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: latestOB.type
-      }));
-      markers.push({
-        time: latestOB.time, position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
-        color: "#38bdf8", shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown", text: "OB"
-      });
-      document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
-    } else {
-      document.getElementById("ob-lbl").textContent = "None Nearby";
-    }
+      const lotSelect = document.getElementById("lot-select");
+      const customLotInput = document.getElementById("custom-lot");
 
-    markers.sort((a, b) => a.time - b.time);
-    candleSeries.setMarkers(markers);
-
-    // Check Auto-Trade Trigger Conditions when Bot is ON
-    checkAndTriggerAutoTrade(latestOB, latestFVG, midFVG);
-  }
-
-  function checkAndTriggerAutoTrade(ob, fvg, midFVG) {
-    if (!isBotActive || !basePrice) return;
-    const tolerance = 1.5; // $1.50 zone entry sensitivity
-
-    // Check Bullish Entry (BUY)
-    let buyZone = null;
-    if (ob && ob.type === "BULL OB" && Math.abs(basePrice - ob.price) <= tolerance) buyZone = "BULL_OB_" + ob.price.toFixed(2);
-    else if (fvg && fvg.type === "BULL FVG" && Math.abs(basePrice - midFVG) <= tolerance) buyZone = "BULL_FVG_" + midFVG;
-
-    if (buyZone && buyZone !== lastSentSignalKey) {
-      lastSentSignalKey = buyZone;
-      const sl = Number((basePrice - 3.5).toFixed(2));
-      const tp = Number((basePrice + 7.0).toFixed(2));
-      sendCommandToMT5(true, {
-        signal: "BUY",
-        signal_id: buyZone + "_" + Date.now(),
-        entry: Number(basePrice.toFixed(2)),
-        sl: sl,
-        tp: tp
-      });
-      return;
-    }
-
-    // Check Bearish Entry (SELL)
-    let sellZone = null;
-    if (ob && ob.type === "BEAR OB" && Math.abs(basePrice - ob.price) <= tolerance) sellZone = "BEAR_OB_" + ob.price.toFixed(2);
-    else if (fvg && fvg.type === "BEAR FVG" && Math.abs(basePrice - midFVG) <= tolerance) sellZone = "BEAR_FVG_" + midFVG;
-
-    if (sellZone && sellZone !== lastSentSignalKey) {
-      lastSentSignalKey = sellZone;
-      const sl = Number((basePrice + 3.5).toFixed(2));
-      const tp = Number((basePrice - 7.0).toFixed(2));
-      sendCommandToMT5(true, {
-        signal: "SELL",
-        signal_id: sellZone + "_" + Date.now(),
-        entry: Number(basePrice.toFixed(2)),
-        sl: sl,
-        tp: tp
-      });
-    }
-  }
-
-  async function loadCandles(tf) {
-    try {
-      const baseApi = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
-      const url = baseApi + tf + "&outputsize=100&apikey=" + API_KEY;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.values) {
-        lastCandles = data.values.reverse().map(d => ({
-          time: Math.floor(new Date(d.datetime).getTime() / 1000),
-          open: parseFloat(d.open),
-          high: parseFloat(d.high),
-          low: parseFloat(d.low),
-          close: parseFloat(d.close)
-        }));
-        candleSeries.setData(lastCandles);
-        basePrice = lastCandles.at(-1).close;
-        updatePriceUI(basePrice);
-        drawMinimalSMC(lastCandles);
-        if (!isBotActive) {
-          document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
+      lotSelect.addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (val === "custom") {
+          customLotInput.style.display = "block";
+          document.getElementById("lot-status").textContent = customLotInput.value + " Lot (Custom)";
+        } else {
+          customLotInput.style.display = "none";
+          document.getElementById("lot-status").textContent = val === "auto" ? "AUTO-LOT (Smart)" : val + " Lot (Preset)";
         }
-      }
-    } catch (e) {
-      console.error(e);
+      });
+
+      customLotInput.addEventListener("input", (e) => {
+        if (lotSelect.value === "custom") {
+          document.getElementById("lot-status").textContent = (e.target.value || "0.01") + " Lot (Custom)";
+        }
+      });
+
+      document.getElementById("col-up").addEventListener("input", (e) => applyCandleColors(e.target.value, document.getElementById("col-dn").value));
+      document.getElementById("col-dn").addEventListener("input", (e) => applyCandleColors(document.getElementById("col-up").value, e.target.value));
+
+      document.getElementById("btn-preset").addEventListener("click", () => {
+        document.getElementById("col-up").value = "#3b82f6";
+        document.getElementById("col-dn").value = "#e2e8f0";
+        applyCandleColors("#3b82f6", "#e2e8f0");
+      });
+
+      document.getElementById("btn-reset-col").addEventListener("click", () => {
+        document.getElementById("col-up").value = "#10b981";
+        document.getElementById("col-dn").value = "#ef4444";
+        applyCandleColors("#10b981", "#ef4444");
+      });
+
+      document.getElementById("btn-smc").addEventListener("click", () => {
+        smcEnabled = !smcEnabled;
+        document.getElementById("btn-smc").textContent = smcEnabled ? "SMC Zones: ON" : "SMC Zones: OFF";
+        drawMinimalSMC(lastCandles);
+      });
+
+      document.querySelectorAll(".tf").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tf").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentTF = btn.dataset.tf;
+          document.getElementById("tflbl").textContent = btn.textContent;
+          loadCandles(currentTF);
+        });
+      });
+
+      document.getElementById("btn-ref").addEventListener("click", () => loadCandles(currentTF));
+      document.getElementById("btn-scr").addEventListener("click", () => document.getElementById("mt5").scrollIntoView({ behavior: "smooth" }));
+
+      document.getElementById("btn-full").addEventListener("click", () => {
+        const card = document.getElementById("chart-card");
+        card.classList.toggle("chart-full");
+        chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
+      });
+
+      document.getElementById("btn-on").addEventListener("click", () => sendCommandToMT5(true, null));
+      document.getElementById("btn-off").addEventListener("click", () => sendCommandToMT5(false, null));
+
+      window.addEventListener("resize", () => {
+        chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
+      });
+
+      loadCandles(currentTF);
+      setInterval(() => loadCandles(currentTF), 60000);
+      startLiveGoldStream();
     }
-  }
 
-  function updatePriceUI(val) {
-  document.getElementById("price").textContent = "$" + val.toFixed(2);
-  const tp = (val + 6.5).toFixed(2);
-  const sl = (val - 3.2).toFixed(2);
-  document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + val.toFixed(2) + " • SL: " + sl;
-}
+    function updateBotUI(active) {
+      document.getElementById("botst").textContent = active ? "● MT5 AUTO-TRADING ON" : "● BOT STOPPED";
+      document.getElementById("botst").style.color = active ? "#10b981" : "#ef4444";
+      document.getElementById("bridge-lbl").textContent = active ? "ACTIVE (Synced)" : "STOPPED (Synced)";
+    }
 
-function startLiveGoldStream() {
-  const ws = new WebSocket(atob("d3NzOi8vc3RyZWFtLmJpbmFuY2UuY29tOjk0NDMvd3MvcGF4Z3VzZHRAa2xpbmVfMW0="));
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    if (!msg.k || lastCandles.length === 0) return;
+    async function sendCommandToMT5(isActive, tradeSignal) {
+      const token = document.getElementById("gh-token").value.trim();
+      if (!token) {
+        alert("Please paste your GitHub Token (ghp_...) first!");
+        return;
+      }
+      localStorage.setItem("gh_mt5_token", token);
+      localStorage.setItem("mt5_bot_active", isActive ? "true" : "false");
+      isBotActive = isActive;
 
-    const livePrice = parseFloat(msg.k.c);
-    basePrice = livePrice;
+      const lotChoice = document.getElementById("lot-select").value;
+      const isAutoLot = (lotChoice === "auto");
+      let fixedLot = 0.01;
+      if (lotChoice === "custom") {
+        fixedLot = Math.max(0.01, parseFloat(document.getElementById("custom-lot").value) || 0.01);
+      } else if (!isAutoLot) {
+        fixedLot = parseFloat(lotChoice);
+      }
 
-    // 1. Update live price & TP/SL numbers at top
-    updatePriceUI(livePrice);
+      const dtp = Number(document.getElementById("dtp").value) || 150;
+      const dsl = Number(document.getElementById("dsl").value) || 60;
+      document.getElementById("log").textContent = tradeSignal
+        ? "Sending " + tradeSignal.signal + " Signal to MT5..."
+        : "Sending command to MT5 Cloud Bridge...";
 
-    // 2. Move the latest candle on the chart in real-time
-    let currentCandle = { ...lastCandles[lastCandles.length - 1] };
-    currentCandle.close = livePrice;
-    if (livePrice > currentCandle.high) currentCandle.high = livePrice;
-    if (livePrice < currentCandle.low) currentCandle.low = livePrice;
+      try {
+        const ghRoot = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=");
+        const apiBase = ghRoot + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE;
+        const getRes = await fetch(apiBase, {
+          headers: { "Authorization": "token " + token, "Accept": "application/vnd.github.v3+json" }
+        });
 
-    lastCandles[lastCandles.length - 1] = currentCandle;
-    candleSeries.update(currentCandle);
-  };
+        let fileSha = null;
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          fileSha = fileData.sha;
+        }
 
-  ws.onclose = () => {
-    setTimeout(startLiveGoldStream, 3000);
-  };
-}
-</script>
+        const payloadObj = {
+          bot_active: isActive,
+          auto_lot: isAutoLot,
+          lot: fixedLot,
+          daily_tp: dtp,
+          daily_sl: dsl
+        };
+
+        if (tradeSignal) {
+          payloadObj.signal = tradeSignal.signal;
+          payloadObj.signal_id = tradeSignal.signal_id;
+          payloadObj.entry = tradeSignal.entry;
+          payloadObj.sl = tradeSignal.sl;
+          payloadObj.tp = tradeSignal.tp;
+        }
+
+        const payload = JSON.stringify(payloadObj, null, 2);
+        const bodyObj = {
+          message: tradeSignal ? ("Signal: " + tradeSignal.signal) : (isActive ? "Start MT5 Bot" : "Stop MT5 Bot"),
+          content: btoa(payload)
+        };
+        if (fileSha) bodyObj.sha = fileSha;
+
+        const putRes = await fetch(apiBase, {
+          method: "PUT",
+          headers: {
+            "Authorization": "token " + token,
+            "Accept": "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (putRes.ok) {
+          updateBotUI(isActive);
+          const lotTxt = isAutoLot ? "Auto-Lot" : fixedLot + " Lot";
+          document.getElementById("log").textContent = tradeSignal
+            ? ("SIGNAL SENT: " + tradeSignal.signal + " @ " + tradeSignal.entry + " | TP: " + tradeSignal.tp + " | SL: " + tradeSignal.sl)
+            : (isActive ? ("Synced with MT5! Mode: " + lotTxt + " | Auto-Scanning SMC Zones...") : "MT5 Bot stopped remotely.");
+        } else {
+          document.getElementById("log").textContent = "Sync Error: Check your GitHub Token permissions.";
+        }
+      } catch (err) {
+        document.getElementById("log").textContent = "Network error while contacting GitHub Bridge.";
+      }
+    }
+
+    function applyCandleColors(up, dn) {
+      candleSeries.applyOptions({ upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn });
+    }
+
+    function clearSMCLines() {
+      smcLines.forEach(line => candleSeries.removePriceLine(line));
+      smcLines = [];
+      candleSeries.setMarkers([]);
+    }
+
+    function drawMinimalSMC(candles) {
+      clearSMCLines();
+      if (!smcEnabled || candles.length < 10) {
+        document.getElementById("ob-lbl").textContent = "Hidden";
+        document.getElementById("fvg-lbl").textContent = "Hidden";
+        return;
+      }
+
+      let latestFVG = null;
+      let latestOB = null;
+      let markers = [];
+
+      for (let i = candles.length - 3; i >= Math.max(2, candles.length - 45); i--) {
+        const c1 = candles[i - 2];
+        const c2 = candles[i - 1];
+        const c3 = candles[i];
+
+        if (!latestFVG && c3.low > c1.high && (c3.low - c1.high) > 0.4) {
+          latestFVG = { type: "BULL FVG", top: c3.low, bottom: c1.high, time: c2.time };
+        }
+        if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.4) {
+          latestFVG = { type: "BEAR FVG", top: c1.low, bottom: c3.high, time: c2.time };
+        }
+        if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.2) {
+          latestOB = { type: "BULL OB", price: c2.low, time: c2.time };
+        }
+        if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.2) {
+          latestOB = { type: "BEAR OB", price: c2.high, time: c2.time };
+        }
+        if (latestFVG && latestOB) break;
+      }
+
+      let midFVG = null;
+      if (latestFVG) {
+        midFVG = Number(((latestFVG.top + latestFVG.bottom) / 2).toFixed(2));
+        smcLines.push(candleSeries.createPriceLine({
+          price: midFVG, color: "#fbbf24", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: latestFVG.type
+        }));
+        markers.push({
+          time: latestFVG.time, position: latestFVG.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#fbbf24", shape: "circle", text: "FVG"
+        });
+        document.getElementById("fvg-lbl").textContent = latestFVG.type + " @ " + midFVG;
+      } else {
+        document.getElementById("fvg-lbl").textContent = "None Nearby";
+      }
+
+      if (latestOB) {
+        smcLines.push(candleSeries.createPriceLine({
+          price: latestOB.price, color: "#38bdf8", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: latestOB.type
+        }));
+        markers.push({
+          time: latestOB.time, position: latestOB.type.includes("BULL") ? "belowBar" : "aboveBar",
+          color: "#38bdf8", shape: latestOB.type.includes("BULL") ? "arrowUp" : "arrowDown", text: "OB"
+        });
+        document.getElementById("ob-lbl").textContent = latestOB.type + " @ " + latestOB.price.toFixed(2);
+      } else {
+        document.getElementById("ob-lbl").textContent = "None Nearby";
+      }
+
+      markers.sort((a, b) => a.time - b.time);
+      candleSeries.setMarkers(markers);
+      checkAndTriggerAutoTrade(latestOB, latestFVG, midFVG);
+    }
+
+    function checkAndTriggerAutoTrade(ob, fvg, midFVG) {
+      if (!isBotActive || !basePrice) return;
+      const tolerance = 1.5;
+
+      let buyZone = null;
+      if (ob && ob.type === "BULL OB" && Math.abs(basePrice - ob.price) <= tolerance) buyZone = "BULL_OB_" + ob.price.toFixed(1);
+      else if (fvg && fvg.type === "BULL FVG" && Math.abs(basePrice - midFVG) <= tolerance) buyZone = "BULL_FVG_" + midFVG;
+
+      if (buyZone && buyZone !== lastSentSignalKey) {
+        lastSentSignalKey = buyZone;
+        const sl = Number((basePrice - 3.5).toFixed(2));
+        const tp = Number((basePrice + 7.0).toFixed(2));
+        sendCommandToMT5(true, {
+          signal: "BUY",
+          signal_id: buyZone + "_" + Date.now(),
+          entry: Number(basePrice.toFixed(2)),
+          sl: sl,
+          tp: tp
+        });
+        return;
+      }
+
+      let sellZone = null;
+      if (ob && ob.type === "BEAR OB" && Math.abs(basePrice - ob.price) <= tolerance) sellZone = "BEAR_OB_" + ob.price.toFixed(1);
+      else if (fvg && fvg.type === "BEAR FVG" && Math.abs(basePrice - midFVG) <= tolerance) sellZone = "BEAR_FVG_" + midFVG;
+
+      if (sellZone && sellZone !== lastSentSignalKey) {
+        lastSentSignalKey = sellZone;
+        const sl = Number((basePrice + 3.5).toFixed(2));
+        const tp = Number((basePrice - 7.0).toFixed(2));
+        sendCommandToMT5(true, {
+          signal: "SELL",
+          signal_id: sellZone + "_" + Date.now(),
+          entry: Number(basePrice.toFixed(2)),
+          sl: sl,
+          tp: tp
+        });
+      }
+    }
+
+    async function loadCandles(tf) {
+      try {
+        const tdRoot = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
+        const url = tdRoot + tf + "&outputsize=100&apikey=" + API_KEY;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.values) {
+          lastCandles = data.values.reverse().map(d => ({
+            time: Math.floor(new Date(d.datetime).getTime() / 1000),
+            open: parseFloat(d.open),
+            high: parseFloat(d.high),
+            low: parseFloat(d.low),
+            close: parseFloat(d.close)
+          }));
+          candleSeries.setData(lastCandles);
+          basePrice = lastCandles[lastCandles.length - 1].close;
+          updatePriceUI(basePrice);
+          drawMinimalSMC(lastCandles);
+          if (!isBotActive) {
+            document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
+          }
+        } else {
+          document.getElementById("log").textContent = "API Notice: " + (data.message || "Waiting for data...");
+        }
+      } catch (e) {
+        console.error(e);
+        document.getElementById("log").textContent = "Error loading candles. Check connection.";
+      }
+    }
+
+    function updatePriceUI(val) {
+      document.getElementById("price").textContent = "$" + val.toFixed(2);
+      const tp = (val + 6.5).toFixed(2);
+      const sl = (val - 3.2).toFixed(2);
+      document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + val.toFixed(2) + " • SL: " + sl;
+    }
+
+    function startLiveGoldStream() {
+      try {
+        const wsUrl = atob("d3NzOi8vc3RyZWFtLmJpbmFuY2UuY29tOjk0NDMvd3MvcGF4Z3VzZHRAa2xpbmVfMW0=");
+        const ws = new WebSocket(wsUrl);
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (!msg.k || lastCandles.length === 0) return;
+
+          const livePrice = parseFloat(msg.k.c);
+          basePrice = livePrice;
+          updatePriceUI(livePrice);
+
+          let currentCandle = { ...lastCandles[lastCandles.length - 1] };
+          currentCandle.close = livePrice;
+          if (livePrice > currentCandle.high) currentCandle.high = livePrice;
+          if (livePrice < currentCandle.low) currentCandle.low = livePrice;
+
+          lastCandles[lastCandles.length - 1] = currentCandle;
+          candleSeries.update(currentCandle);
+        };
+
+        ws.onclose = () => {
+          setTimeout(startLiveGoldStream, 3000);
+        };
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
 </body>
 </html>
