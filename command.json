@@ -3,5 +3,5 @@
   "auto_lot": true,
   "lot": 0.01,
   "daily_tp": 150,
-  "daily_sl": 20
+  "daily_sl": 60
 }
