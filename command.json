@@ -3,5 +3,10 @@
   "auto_lot": true,
   "lot": 0.01,
   "daily_tp": 150,
-  "daily_sl": 30
+  "daily_sl": 60,
+  "signal": "SELL",
+  "signal_id": "BEAR_FVG_3638.12_1797860523917",
+  "entry": 3637.5,
+  "sl": 3641,
+  "tp": 3630.5
 }
