@@ -3,5 +3,10 @@
   "auto_lot": true,
   "lot": 0.01,
   "daily_tp": 150,
-  "daily_sl": 30
+  "daily_sl": 30,
+  "signal": "SELL",
+  "signal_id": "TEST_SELL_1797860729208",
+  "entry": 3610.4,
+  "sl": 3613.9,
+  "tp": 3603.4
 }
