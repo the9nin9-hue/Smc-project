@@ -5,8 +5,8 @@
   "daily_tp": 150,
   "daily_sl": 30,
   "signal": "SELL",
-  "signal_id": "TEST_SELL_1797860729208",
-  "entry": 3610.4,
-  "sl": 3613.9,
-  "tp": 3603.4
+  "signal_id": "TEST_SELL_1797860753047",
+  "entry": 3607.03,
+  "sl": 3610.53,
+  "tp": 3600.03
 }
