@@ -1,7 +1,7 @@
 {
-  "bot_active": false,
+  "bot_active": true,
   "auto_lot": true,
   "lot": 0.01,
   "daily_tp": 150,
-  "daily_sl": 15
+  "daily_sl": 60
 }
