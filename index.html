@@ -271,8 +271,9 @@
 
     loadCandles(currentTF);
     // Auto refresh live market data & check SMC signals every 15 seconds
-    setInterval(() => loadCandles(currentTF), 15000);
-  }
+    // Auto refresh SMC history every 60 seconds + Start Real-Time Live Stream
+setInterval(() => loadCandles(currentTF), 60000);
+startLiveGoldStream();
 
   function updateBotUI(active) {
     document.getElementById("botst").textContent = active ? "MT5 AUTO-TRADING ON" : "BOT STOPPED";
@@ -505,13 +506,38 @@
   }
 
   function updatePriceUI(val) {
-    document.getElementById("price").textContent = "$" + val.toFixed(2);
-    const tp = (val + 6.5).toFixed(2);
-    const sl = (val - 3.2).toFixed(2);
-    document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + val.toFixed(2) + " • SL: " + sl;
-  }
+  document.getElementById("price").textContent = "$" + val.toFixed(2);
+  const tp = (val + 6.5).toFixed(2);
+  const sl = (val - 3.2).toFixed(2);
+  document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + val.toFixed(2) + " • SL: " + sl;
+}
+
+function startLiveGoldStream() {
+  const ws = new WebSocket(atob("d3NzOi8vc3RyZWFtLmJpbmFuY2UuY29tOjk0NDMvd3MvcGF4Z3VzZHRAa2xpbmVfMW0="));
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (!msg.k || lastCandles.length === 0) return;
+
+    const livePrice = parseFloat(msg.k.c);
+    basePrice = livePrice;
+
+    // 1. Update live price & TP/SL numbers at top
+    updatePriceUI(livePrice);
+
+    // 2. Move the latest candle on the chart in real-time
+    let currentCandle = { ...lastCandles[lastCandles.length - 1] };
+    currentCandle.close = livePrice;
+    if (livePrice > currentCandle.high) currentCandle.high = livePrice;
+    if (livePrice < currentCandle.low) currentCandle.low = livePrice;
+
+    lastCandles[lastCandles.length - 1] = currentCandle;
+    candleSeries.update(currentCandle);
+  };
+
+  ws.onclose = () => {
+    setTimeout(startLiveGoldStream, 3000);
+  };
+}
 </script>
 </body>
 </html>
-   
-    
