@@ -52,9 +52,9 @@
     <div class="card">
       <div class="row">
         <div>
-          <div style="color:#fbbf24;font-size:11px;font-weight:bold;">⚡ TWELVEDATA PRO CHART ENGINE</div>
+          <div style="color:#fbbf24;font-size:11px;font-weight:bold;">⚡ LOCKED SMC/ICT EXECUTION ENGINE</div>
           <h1>XAUUSD SMC/ICT TERMINAL</h1>
-          <div class="sub">Smart Money Zones & Live MT5 Bridge</div>
+          <div class="sub">Fixed Zones • Single Trade Until TP • Live MT5 Bridge</div>
         </div>
         <div class="pbox">
           <div class="row" style="font-size:10px;color:#94a3b8;">
@@ -67,7 +67,7 @@
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn bgold" id="btn-ref">Sync Candles</button>
         <button type="button" class="btn bdark" id="btn-smc">SMC Zones: ON</button>
-        <button type="button" class="btn bdark" id="btn-scr">MT5 Bridge</button>
+        <button type="button" class="btn bdark" id="btn-unlock">Reset Trade Lock</button>
       </div>
     </div>
 
@@ -77,16 +77,16 @@
         <div class="grn mono" id="lot-status">AUTO-LOT (Smart)</div>
       </div>
       <div class="mini">
-        <div class="sub">Active Order Block</div>
+        <div class="sub">Locked Order Block</div>
         <div class="grn mono" id="ob-lbl">Scanning...</div>
       </div>
       <div class="mini">
-        <div class="sub">Active FVG Gap</div>
+        <div class="sub">Locked FVG Gap</div>
         <div class="grn mono" id="fvg-lbl">Scanning...</div>
       </div>
       <div class="mini">
-        <div class="sub">MT5 Cloud Bridge</div>
-        <div class="grn mono" id="bridge-lbl">Ready</div>
+        <div class="sub">Trade State</div>
+        <div class="grn mono" id="bridge-lbl">READY (No Open Trade)</div>
       </div>
     </div>
 
@@ -94,7 +94,7 @@
       <div class="row">
         <div>
           <h2 style="font-size:15px;color:#fff;">XAUUSD Live Chart (<span id="tflbl">15M</span>)</h2>
-          <div class="grn mono" id="lvl" style="font-size:11px;">TP: -- • ENTRY: -- • SL: --</div>
+          <div class="grn mono" id="lvl" style="font-size:11px;">WAITING FOR PRECISE OB / FVG SETUP...</div>
         </div>
         <div class="tfbar">
           <button type="button" class="tf" data-tf="1min">1M</button>
@@ -141,9 +141,6 @@
             <option value="0.02">0.02 Lot</option>
             <option value="0.05">0.05 Lot</option>
             <option value="0.10">0.10 Lot (Mini)</option>
-            <option value="0.20">0.20 Lot</option>
-            <option value="0.50">0.50 Lot</option>
-            <option value="1.00">1.00 Lot (Standard)</option>
           </select>
           <input type="number" id="custom-lot" value="0.03" step="0.01" min="0.01" style="display:none;margin-top:6px;" />
         </div>
@@ -153,19 +150,20 @@
         </div>
         <div>
           <label class="sub">Daily Max Loss ($)</label>
-          <input type="number" id="dsl" value="60" />
+          <input type="number" id="dsl" value="30" />
         </div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn bgreen" id="btn-on">Start Auto-Trade (MT5)</button>
         <button type="button" class="btn bred" id="btn-off">Stop Bot (MT5)</button>
+        <button type="button" class="btn bgold" id="btn-test-buy">Test BUY</button>
+        <button type="button" class="btn bdark" id="btn-test-sell">Test SELL</button>
       </div>
-      <div class="lbox mono" id="log">Choose Auto-Lot, Preset, or Custom Lot, paste token, and press Start.</div>
+      <div class="lbox mono" id="log">Paste token and press Start. Once a trade opens, TP/SL locks until profit is taken.</div>
     </div>
   </div>
 
   <script>
-    const API_KEY = "a9a9d26daeba4dcc91024e28488b8715";
     const GH_OWNER = "the9nin9-hue";
     const GH_REPO = "Smc-project";
     const GH_FILE = "command.json";
@@ -178,6 +176,9 @@
     let lastCandles = [];
     let isBotActive = false;
     let lastSentSignalKey = "";
+    let activeTrade = null;
+    let lockedBullZone = null;
+    let lockedBearZone = null;
     function initApp() {
       const savedToken = localStorage.getItem("gh_mt5_token");
       if (savedToken) document.getElementById("gh-token").value = savedToken;
@@ -186,6 +187,12 @@
       if (savedState === "true") {
         isBotActive = true;
         updateBotUI(true);
+      }
+
+      const savedTrade = localStorage.getItem("locked_smc_trade");
+      if (savedTrade) {
+        activeTrade = JSON.parse(savedTrade);
+        showLockedTradeUI();
       }
 
       const chartContainer = document.getElementById("tv-chart");
@@ -243,7 +250,15 @@
       document.getElementById("btn-smc").addEventListener("click", () => {
         smcEnabled = !smcEnabled;
         document.getElementById("btn-smc").textContent = smcEnabled ? "SMC Zones: ON" : "SMC Zones: OFF";
-        drawMinimalSMC(lastCandles);
+        if (!activeTrade) computeClosedCandleSMC(lastCandles);
+      });
+
+      document.getElementById("btn-unlock").addEventListener("click", () => {
+        activeTrade = null;
+        localStorage.removeItem("locked_smc_trade");
+        document.getElementById("bridge-lbl").textContent = "READY (Unlocked)";
+        document.getElementById("log").textContent = "Trade lock cleared manually. Scanning closed candles...";
+        computeClosedCandleSMC(lastCandles);
       });
 
       document.querySelectorAll(".tf").forEach(btn => {
@@ -257,7 +272,6 @@
       });
 
       document.getElementById("btn-ref").addEventListener("click", () => loadCandles(currentTF));
-      document.getElementById("btn-scr").addEventListener("click", () => document.getElementById("mt5").scrollIntoView({ behavior: "smooth" }));
 
       document.getElementById("btn-full").addEventListener("click", () => {
         const card = document.getElementById("chart-card");
@@ -267,6 +281,16 @@
 
       document.getElementById("btn-on").addEventListener("click", () => sendCommandToMT5(true, null));
       document.getElementById("btn-off").addEventListener("click", () => sendCommandToMT5(false, null));
+
+      document.getElementById("btn-test-buy").addEventListener("click", () => {
+        if (!basePrice) return;
+        lockAndSendTrade("BUY", "TEST_BUY_" + Date.now(), basePrice);
+      });
+
+      document.getElementById("btn-test-sell").addEventListener("click", () => {
+        if (!basePrice) return;
+        lockAndSendTrade("SELL", "TEST_SELL_" + Date.now(), basePrice);
+      });
 
       window.addEventListener("resize", () => {
         chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
@@ -280,7 +304,35 @@
     function updateBotUI(active) {
       document.getElementById("botst").textContent = active ? "● MT5 AUTO-TRADING ON" : "● BOT STOPPED";
       document.getElementById("botst").style.color = active ? "#10b981" : "#ef4444";
-      document.getElementById("bridge-lbl").textContent = active ? "ACTIVE (Synced)" : "STOPPED (Synced)";
+      if (!activeTrade) {
+        document.getElementById("bridge-lbl").textContent = active ? "SCANNING (Synced)" : "STOPPED";
+      }
+    }
+
+    function showLockedTradeUI() {
+      if (!activeTrade) return;
+      document.getElementById("lvl").textContent =
+        "LOCKED " + activeTrade.signal + " @ " + activeTrade.entry +
+        " • TP: " + activeTrade.tp + " • SL: " + activeTrade.sl;
+      document.getElementById("bridge-lbl").textContent = "IN TRADE (" + activeTrade.signal + " LOCKED)";
+    }
+
+    function lockAndSendTrade(side, sigId, entryPrice) {
+      const entry = Number(entryPrice.toFixed(2));
+      const sl = side === "BUY" ? Number((entry - 3.5).toFixed(2)) : Number((entry + 3.5).toFixed(2));
+      const tp = side === "BUY" ? Number((entry + 7.0).toFixed(2)) : Number((entry - 7.0).toFixed(2));
+
+      activeTrade = { signal: side, entry: entry, sl: sl, tp: tp };
+      localStorage.setItem("locked_smc_trade", JSON.stringify(activeTrade));
+      showLockedTradeUI();
+
+      sendCommandToMT5(true, {
+        signal: side,
+        signal_id: sigId,
+        entry: entry,
+        sl: sl,
+        tp: tp
+      });
     }
 
     async function sendCommandToMT5(isActive, tradeSignal) {
@@ -303,10 +355,10 @@
       }
 
       const dtp = Number(document.getElementById("dtp").value) || 150;
-      const dsl = Number(document.getElementById("dsl").value) || 60;
+      const dsl = Number(document.getElementById("dsl").value) || 30;
       document.getElementById("log").textContent = tradeSignal
-        ? "Sending " + tradeSignal.signal + " Signal to MT5..."
-        : "Sending command to MT5 Cloud Bridge...";
+        ? "Sending LOCKED " + tradeSignal.signal + " Signal to MT5..."
+        : "Syncing settings with MT5...";
 
       try {
         const ghRoot = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy8=");
@@ -358,8 +410,8 @@
           updateBotUI(isActive);
           const lotTxt = isAutoLot ? "Auto-Lot" : fixedLot + " Lot";
           document.getElementById("log").textContent = tradeSignal
-            ? ("SIGNAL SENT: " + tradeSignal.signal + " @ " + tradeSignal.entry + " | TP: " + tradeSignal.tp + " | SL: " + tradeSignal.sl)
-            : (isActive ? ("Synced with MT5! Mode: " + lotTxt + " | Auto-Scanning SMC Zones...") : "MT5 Bot stopped remotely.");
+            ? ("LOCKED SIGNAL SENT: " + tradeSignal.signal + " @ " + tradeSignal.entry + " | TP: " + tradeSignal.tp + " | SL: " + tradeSignal.sl + " (Waiting until TP/SL)")
+            : (isActive ? ("Synced with MT5! Mode: " + lotTxt + " | Waiting for precise closed-candle zone...") : "MT5 Bot stopped.");
         } else {
           document.getElementById("log").textContent = "Sync Error: Check your GitHub Token permissions.";
         }
@@ -378,9 +430,17 @@
       candleSeries.setMarkers([]);
     }
 
-    function drawMinimalSMC(candles) {
+    function computeClosedCandleSMC(candles) {
+      if (activeTrade) {
+        showLockedTradeUI();
+        return;
+      }
+
       clearSMCLines();
-      if (!smcEnabled || candles.length < 10) {
+      lockedBullZone = null;
+      lockedBearZone = null;
+
+      if (!smcEnabled || candles.length < 15) {
         document.getElementById("ob-lbl").textContent = "Hidden";
         document.getElementById("fvg-lbl").textContent = "Hidden";
         return;
@@ -390,21 +450,21 @@
       let latestOB = null;
       let markers = [];
 
-      for (let i = candles.length - 3; i >= Math.max(2, candles.length - 45); i--) {
+      for (let i = candles.length - 2; i >= Math.max(3, candles.length - 50); i--) {
         const c1 = candles[i - 2];
         const c2 = candles[i - 1];
         const c3 = candles[i];
 
-        if (!latestFVG && c3.low > c1.high && (c3.low - c1.high) > 0.4) {
+        if (!latestFVG && c3.low > c1.high && (c3.low - c1.high) > 0.6) {
           latestFVG = { type: "BULL FVG", top: c3.low, bottom: c1.high, time: c2.time };
         }
-        if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.4) {
+        if (!latestFVG && c3.high < c1.low && (c1.low - c3.high) > 0.6) {
           latestFVG = { type: "BEAR FVG", top: c1.low, bottom: c3.high, time: c2.time };
         }
-        if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.2) {
+        if (!latestOB && c2.close < c2.open && c3.close > c2.high && (c3.close - c3.open) > 1.5) {
           latestOB = { type: "BULL OB", price: c2.low, time: c2.time };
         }
-        if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.2) {
+        if (!latestOB && c2.close > c2.open && c3.close < c2.low && (c3.open - c3.close) > 1.5) {
           latestOB = { type: "BEAR OB", price: c2.high, time: c2.time };
         }
         if (latestFVG && latestOB) break;
@@ -440,84 +500,93 @@
 
       markers.sort((a, b) => a.time - b.time);
       candleSeries.setMarkers(markers);
-      checkAndTriggerAutoTrade(latestOB, latestFVG, midFVG);
+
+      if (latestOB && latestOB.type === "BULL OB") {
+        lockedBullZone = { id: "BULL_OB_" + latestOB.price.toFixed(1), price: latestOB.price };
+      } else if (latestFVG && latestFVG.type === "BULL FVG") {
+        lockedBullZone = { id: "BULL_FVG_" + midFVG, price: midFVG };
+      }
+
+      if (latestOB && latestOB.type === "BEAR OB") {
+        lockedBearZone = { id: "BEAR_OB_" + latestOB.price.toFixed(1), price: latestOB.price };
+      } else if (latestFVG && latestFVG.type === "BEAR FVG") {
+        lockedBearZone = { id: "BEAR_FVG_" + midFVG, price: midFVG };
+      }
+
+      if (lockedBullZone) {
+        const e = Number(lockedBullZone.price.toFixed(2));
+        document.getElementById("lvl").textContent =
+          "NEXT BUY SETUP @ " + e + " • TP: " + (e + 7.0).toFixed(2) + " • SL: " + (e - 3.5).toFixed(2);
+      } else if (lockedBearZone) {
+        const e = Number(lockedBearZone.price.toFixed(2));
+        document.getElementById("lvl").textContent =
+          "NEXT SELL SETUP @ " + e + " • TP: " + (e - 7.0).toFixed(2) + " • SL: " + (e + 3.5).toFixed(2);
+      } else {
+        document.getElementById("lvl").textContent = "WAITING FOR PRECISE OB / FVG SETUP...";
+      }
     }
 
-    function checkAndTriggerAutoTrade(ob, fvg, midFVG) {
-      if (!isBotActive || !basePrice) return;
-      const tolerance = 1.5;
+    function checkLivePriceRules(val) {
+      document.getElementById("price").textContent = "$" + val.toFixed(2);
 
-      let buyZone = null;
-      if (ob && ob.type === "BULL OB" && Math.abs(basePrice - ob.price) <= tolerance) buyZone = "BULL_OB_" + ob.price.toFixed(1);
-      else if (fvg && fvg.type === "BULL FVG" && Math.abs(basePrice - midFVG) <= tolerance) buyZone = "BULL_FVG_" + midFVG;
+      if (activeTrade) {
+        showLockedTradeUI();
+        const hitBuyTP = (activeTrade.signal === "BUY" && val >= activeTrade.tp);
+        const hitBuySL = (activeTrade.signal === "BUY" && val <= activeTrade.sl);
+        const hitSellTP = (activeTrade.signal === "SELL" && val <= activeTrade.tp);
+        const hitSellSL = (activeTrade.signal === "SELL" && val >= activeTrade.sl);
 
-      if (buyZone && buyZone !== lastSentSignalKey) {
-        lastSentSignalKey = buyZone;
-        const sl = Number((basePrice - 3.5).toFixed(2));
-        const tp = Number((basePrice + 7.0).toFixed(2));
-        sendCommandToMT5(true, {
-          signal: "BUY",
-          signal_id: buyZone + "_" + Date.now(),
-          entry: Number(basePrice.toFixed(2)),
-          sl: sl,
-          tp: tp
-        });
+        if (hitBuyTP || hitBuySL || hitSellTP || hitSellSL) {
+          const outcome = (hitBuyTP || hitSellTP) ? "PROFIT TARGET (TP) REACHED" : "STOP LOSS (SL) HIT";
+          document.getElementById("log").textContent = outcome + " @ $" + val.toFixed(2) + " | Trade closed. Scanning next setup...";
+          activeTrade = null;
+          localStorage.removeItem("locked_smc_trade");
+          document.getElementById("bridge-lbl").textContent = "SCANNING (Ready)";
+          computeClosedCandleSMC(lastCandles);
+        }
         return;
       }
 
-      let sellZone = null;
-      if (ob && ob.type === "BEAR OB" && Math.abs(basePrice - ob.price) <= tolerance) sellZone = "BEAR_OB_" + ob.price.toFixed(1);
-      else if (fvg && fvg.type === "BEAR FVG" && Math.abs(basePrice - midFVG) <= tolerance) sellZone = "BEAR_FVG_" + midFVG;
+      if (!isBotActive) return;
+      const tolerance = 1.0;
 
-      if (sellZone && sellZone !== lastSentSignalKey) {
-        lastSentSignalKey = sellZone;
-        const sl = Number((basePrice + 3.5).toFixed(2));
-        const tp = Number((basePrice - 7.0).toFixed(2));
-        sendCommandToMT5(true, {
-          signal: "SELL",
-          signal_id: sellZone + "_" + Date.now(),
-          entry: Number(basePrice.toFixed(2)),
-          sl: sl,
-          tp: tp
-        });
+      if (lockedBullZone && Math.abs(val - lockedBullZone.price) <= tolerance && lockedBullZone.id !== lastSentSignalKey) {
+        lastSentSignalKey = lockedBullZone.id;
+        lockAndSendTrade("BUY", lockedBullZone.id + "_" + Date.now(), val);
+        return;
+      }
+
+      if (lockedBearZone && Math.abs(val - lockedBearZone.price) <= tolerance && lockedBearZone.id !== lastSentSignalKey) {
+        lastSentSignalKey = lockedBearZone.id;
+        lockAndSendTrade("SELL", lockedBearZone.id + "_" + Date.now(), val);
       }
     }
 
     async function loadCandles(tf) {
       try {
-        const tdRoot = atob("aHR0cHM6Ly9hcGkudHdlbHZlZGF0YS5jb20vdGltZV9zZXJpZXM/c3ltYm9sPVhBVS9VU0QmaW50ZXJ2YWw9");
-        const url = tdRoot + tf + "&outputsize=100&apikey=" + API_KEY;
+        const tfMap = { "1min": "1m", "5min": "5m", "15min": "15m", "1h": "1h", "4h": "4h" };
+        const interval = tfMap[tf] || "15m";
+        const bApi = atob("aHR0cHM6Ly9hcGkuYmluYW5jZS5jb20vYXBpL3YzL2tsaW5lcz9zeW1ib2w9UEFYR1VTRFQuaW50ZXJ2YWw9").replace(".interval=", "&interval=");
+        const url = bApi + interval + "&limit=100";
         const res = await fetch(url);
         const data = await res.json();
-        if (data.values) {
-          lastCandles = data.values.reverse().map(d => ({
-            time: Math.floor(new Date(d.datetime).getTime() / 1000),
-            open: parseFloat(d.open),
-            high: parseFloat(d.high),
-            low: parseFloat(d.low),
-            close: parseFloat(d.close)
+        if (Array.isArray(data)) {
+          lastCandles = data.map(d => ({
+            time: Math.floor(d[0] / 1000),
+            open: parseFloat(d[1]),
+            high: parseFloat(d[2]),
+            low: parseFloat(d[3]),
+            close: parseFloat(d[4])
           }));
           candleSeries.setData(lastCandles);
           basePrice = lastCandles[lastCandles.length - 1].close;
-          updatePriceUI(basePrice);
-          drawMinimalSMC(lastCandles);
-          if (!isBotActive) {
-            document.getElementById("log").textContent = "Live TwelveData (" + tf + ") + Clean SMC synced.";
-          }
-        } else {
-          document.getElementById("log").textContent = "API Notice: " + (data.message || "Waiting for data...");
+          computeClosedCandleSMC(lastCandles);
+          checkLivePriceRules(basePrice);
         }
       } catch (e) {
         console.error(e);
         document.getElementById("log").textContent = "Error loading candles. Check connection.";
       }
-    }
-
-    function updatePriceUI(val) {
-      document.getElementById("price").textContent = "$" + val.toFixed(2);
-      const tp = (val + 6.5).toFixed(2);
-      const sl = (val - 3.2).toFixed(2);
-      document.getElementById("lvl").textContent = "TP: " + tp + " • ENTRY: " + val.toFixed(2) + " • SL: " + sl;
     }
 
     function startLiveGoldStream() {
@@ -530,7 +599,7 @@
 
           const livePrice = parseFloat(msg.k.c);
           basePrice = livePrice;
-          updatePriceUI(livePrice);
+          checkLivePriceRules(livePrice);
 
           let currentCandle = { ...lastCandles[lastCandles.length - 1] };
           currentCandle.close = livePrice;
